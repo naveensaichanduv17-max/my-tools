@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birth night sky</title>
+<meta name="claude:search" content="A star map of the sky above any city at a chosen moment, such as the night someone was born. It draws the real stars, constellation lines, Milky Way, moon phase and planets on a round chart, with the place, date and time printed beneath, then downloads as a print-ready poster. Also called a night sky print, birth star map, or custom star chart.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Manrope:wght@400;600;800&family=Noto+Sans+Telugu:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0e1c;--panel:#131a2e;--ink:#eef0f7;--mute:#9aa3bd;--line:#2a3452;--acc:#a9c6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,'Helvetica Neue',Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.05;margin:0 0 .35em}h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(22px,2.6vw,28px)}
+p{margin:0 0 1em}.mute{color:var(--mute)}.small{font-size:14px}
+input,select{font:16px Manrope,'Helvetica Neue',Arial,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:5px}
+button{font:600 16px Manrope,'Helvetica Neue',Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#0a0e1c}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;gap:14px}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;font-weight:400}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin:0;min-height:36px;cursor:pointer}
+.checks input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+#sampleNote{border-left:3px solid var(--acc);padding:8px 12px;font-size:14px;background:var(--panel);border-radius:4px}
+.fam{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.people span{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.people span button{min-height:36px;border:0;border-radius:0;padding:0 12px;font-weight:400;font-size:15px;background:transparent}
+.people span button.on{background:var(--acc);color:#0a0e1c;font-weight:600}
+.people span button.x{padding:0 10px;color:var(--mute)}
+.people em{font-size:14px;color:var(--mute)}
+.poster{line-height:0;box-shadow:0 30px 70px -30px rgba(0,0,0,.8);border:1px solid var(--line)}
+.poster svg{width:100%;height:auto;display:block}
+#msg{min-height:1.4em;font-size:14px;color:var(--acc);font-weight:600}
+</style>
+<section class="band"><div class="wrap top">
+  <div class="ctl" id="ctl">
+    <div><h1>The sky the night you were born</h1><p class="mute">The real stars, planets and moon above your birthplace at the moment you arrived, calculated from star catalogues and planetary orbits.</p></div>
+    <div id="sampleNote">This is an example. Enter your own place, date and time to make it yours.</div>
+    <div class="fam"><label>Family sky book</label><div class="people" id="people"></div>
+      <div class="btns"><button id="saveP">Save this person</button><button id="nowB">Tonight's sky</button></div></div>
+    <div><label for="name">Name</label><input id="name" autocomplete="off" placeholder="Optional, appears in the title"></div>
+    <div><label for="place">Born in</label><select id="place"></select></div>
+    <div class="r3" id="customRow" hidden>
+      <div><label for="lat">Latitude</label><input id="lat" type="number" step="0.01" min="-90" max="90" placeholder="17.39"></div>
+      <div><label for="lon">Longitude</label><input id="lon" type="number" step="0.01" min="-180" max="180" placeholder="78.49"></div>
+      <div><label for="utc">UTC offset (hours)</label><input id="utc" type="number" step="0.25" placeholder="5.5"></div>
+    </div>
+    <div class="r2">
+      <div><label for="date">Date</label><input type="date" id="date"></div>
+      <div><label for="time">Time</label><input type="time" id="time"></div>
+    </div>
+    <div class="checks"><label><input type="checkbox" id="unknown"> I don't know the exact time</label></div>
+    <div><label for="note">A line of your own</label><input id="note" maxlength="80" autocomplete="off" placeholder="e.g. Under these stars, a story began"></div>
+    <div><label>Style</label><div class="seg" id="style"><button data-s="night" aria-pressed="true">Night</button><button data-s="paper">Ink on paper</button></div></div>
+    <div class="checks">
+      <label><input type="checkbox" id="optLines" checked> Constellation lines</label>
+      <label><input type="checkbox" id="optNames" checked> Names</label>
+      <label><input type="checkbox" id="optMw" checked> Milky Way</label>
+      <label><input type="checkbox" id="optGrid" checked> Altitude rings</label>
+      <label><input type="checkbox" id="optZod"> Zodiac on poster</label>
+    </div>
+    <div class="btns"><button class="go" id="png">Download PNG to print</button><button id="svgB">SVG</button><button id="printB" hidden>Print</button></div>
+    <div class="btns" id="bookRow" hidden><button id="bookPng">Download whole book (one PNG each)</button><button id="bookPrint" hidden>Print the book</button></div>
+    <div id="msg" role="status"></div>
+  </div>
+  <div class="poster" id="poster" aria-label="Star map poster"></div>
+</div></section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.notes div{border-top:2px solid var(--acc);padding-top:10px}
+.notes b{display:block;font:italic 600 26px/1.1 'Cormorant Garamond',Georgia,serif;margin-bottom:6px}
+.notes p{margin:0;color:var(--mute);font-size:15px}
+</style>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2 id="notesTitle">What was up there</h2>
+  <div class="notes" id="notes"></div>
+  <p class="mute small" style="margin-top:24px">Stars from the d3-celestial catalogue (Olaf Frohn, BSD licence), down to magnitude 5.6, about what dark rural skies show. The moon and planets are calculated from Paul Schlyter's orbital elements and are accurate to well under a degree, finer than the dots on the print. The map looks straight up, with north at the top. East and west are swapped, the way a sky chart is held overhead.</p>
+</div></section>
+
+<style>
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.sg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.sg h3{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.sg b{display:block;font:italic 600 34px/1.05 'Cormorant Garamond',Georgia,serif}
+.sg .te{font-family:'Noto Sans Telugu','Telugu Sangam MN','Kohinoor Telugu',sans-serif;font-size:20px;margin:4px 0 6px;color:var(--acc)}
+.sg p{margin:0;color:var(--mute);font-size:14px}
+.sg .warn{color:#ffd28a;margin-top:6px}
+</style>
+<section class="band" id="signsSec"><div class="wrap">
+  <h2>Your signs</h2>
+  <p class="mute" style="max-width:70ch">These come from the same sun and moon positions as the map. Indian astrology measures signs against the stars (sidereal, using the Lahiri ayanamsa). Western astrology measures them from the March equinox (tropical). The two are now about 24° apart, which is why your sun sign usually differs between them.</p>
+  <div class="signs" id="signs"></div>
+  <p class="mute small" style="margin-top:18px">For ceremonies or matching horoscopes, families usually confirm with a panchangam or an astrologer, since small time differences matter near a boundary.</p>
+</div></section>
+
+<style>
+.jg{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.jg{grid-template-columns:minmax(0,1fr)}}
+#jchart svg{width:100%;height:auto;display:block}
+.jt{width:100%;border-collapse:collapse;font-size:15px}
+.jt th{text-align:left;color:var(--mute);font-weight:600;font-size:14px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.jt td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.jt .tg{font-family:'Noto Sans Telugu','Telugu Sangam MN',sans-serif;color:var(--acc)}
+#jMsg{min-height:1.4em;font-size:14px;color:var(--acc);font-weight:600;margin-top:8px}
+</style>
+<section class="band" id="jSec" style="background:var(--panel)"><div class="wrap">
+  <h2>Jathakam (rasi chart)</h2>
+  <p class="mute" style="max-width:70ch">South Indian style. The signs stay fixed in their boxes, and the grahas sit in the sign they occupied at birth, using sidereal positions with the Lahiri ayanamsa. Lagna is marked in blue. Rahu and Ketu are the moon's mean nodes, the convention most Telugu panchangams use. (R) marks a planet in retrograde motion.</p>
+  <div class="jg"><div><div id="jchart"></div><button id="jPng" style="margin-top:12px">Download chart (PNG)</button><div id="jMsg" role="status"></div></div>
+  <div style="overflow-x:auto"><table class="jt stack"><thead><tr><th>Graha</th><th>Rasi</th><th>Degree</th><th>Nakshatra</th></tr></thead><tbody id="jtab"></tbody></table></div></div>
+</div></section>
+<div id="book" hidden></div>
+
+<style>@media print{@page{size:A3 portrait;margin:0}body.printbook>*:not(#book){display:none!important}body.printbook #book{display:block!important}#book .pg{break-after:page;line-height:0}#book svg{width:100%;height:auto}body>section:not(:first-of-type),.ctl{display:none!important}.band{padding:0}.top{display:block}.poster{box-shadow:none;border:0}}</style>
+
+<script>
+{
+const DATA = "__SKYDATA__";
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- places ---------- */
+const IN = 'Asia/Kolkata';
+const PLACES = [
+ ['India', [['Hyderabad',17.385,78.487],['Bengaluru',12.972,77.594],['Chennai',13.083,80.270],['Mumbai',19.076,72.878],['Delhi',28.614,77.209],['Kolkata',22.573,88.364],['Pune',18.520,73.857],['Ahmedabad',23.023,72.571],['Jaipur',26.912,75.787],['Lucknow',26.847,80.947],['Visakhapatnam',17.687,83.218],['Vijayawada',16.506,80.648],['Guntur',16.307,80.436],['Tirupati',13.629,79.419],['Warangal',17.968,79.594],['Nellore',14.443,79.987],['Kakinada',16.989,82.247],['Rajahmundry',17.001,81.804],['Eluru',16.711,81.095],['Bhimavaram',16.544,81.521],['Tadepalligudem',16.814,81.527],['Machilipatnam',16.187,81.138],['Tenali',16.243,80.640],['Ongole',15.505,80.049],['Srikakulam',18.297,83.897],['Vizianagaram',18.106,83.395],['Kadapa',14.467,78.824],['Chittoor',13.217,79.100],['Mahbubnagar',16.737,77.988],['Nalgonda',17.057,79.267],['Adilabad',19.664,78.532],['Kurnool',15.828,78.037],['Anantapur',14.681,77.600],['Karimnagar',18.439,79.129],['Nizamabad',18.672,78.094],['Khammam',17.247,80.151],['Kochi',9.931,76.267],['Thiruvananthapuram',8.524,76.936],['Coimbatore',11.017,76.956],['Madurai',9.925,78.120],['Mysuru',12.296,76.639],['Mangaluru',12.914,74.856],['Panaji, Goa',15.490,73.828],['Nagpur',21.146,79.088],['Indore',22.720,75.858],['Bhopal',23.260,77.413],['Surat',21.170,72.831],['Vadodara',22.307,73.181],['Nashik',19.998,73.790],['Aurangabad',19.877,75.343],['Chandigarh',30.733,76.779],['Amritsar',31.634,74.872],['Dehradun',30.317,78.032],['Srinagar',34.084,74.797],['Noida',28.535,77.391],['Gurugram',28.459,77.027],['Agra',27.177,78.008],['Kanpur',26.449,80.331],['Varanasi',25.318,82.974],['Patna',25.594,85.138],['Ranchi',23.344,85.310],['Raipur',21.251,81.630],['Bhubaneswar',20.296,85.825],['Guwahati',26.144,91.736]].map(p => [...p, IN])],
+ ['World', [['London',51.507,-0.128,'Europe/London'],['Dublin',53.350,-6.260,'Europe/Dublin'],['Paris',48.857,2.352,'Europe/Paris'],['Amsterdam',52.368,4.904,'Europe/Amsterdam'],['Berlin',52.520,13.405,'Europe/Berlin'],['Zurich',47.377,8.541,'Europe/Zurich'],['Moscow',55.756,37.617,'Europe/Moscow'],['Cairo',30.044,31.236,'Africa/Cairo'],['Nairobi',-1.292,36.822,'Africa/Nairobi'],['Johannesburg',-26.204,28.047,'Africa/Johannesburg'],['Dubai',25.205,55.271,'Asia/Dubai'],['Abu Dhabi',24.454,54.377,'Asia/Dubai'],['Doha',25.285,51.531,'Asia/Qatar'],['Riyadh',24.713,46.675,'Asia/Riyadh'],['Kuwait City',29.376,47.977,'Asia/Kuwait'],['Muscat',23.588,58.383,'Asia/Muscat'],['Karachi',24.861,67.010,'Asia/Karachi'],['Kathmandu',27.717,85.324,'Asia/Kathmandu'],['Colombo',6.927,79.861,'Asia/Colombo'],['Dhaka',23.810,90.413,'Asia/Dhaka'],['Bangkok',13.756,100.502,'Asia/Bangkok'],['Kuala Lumpur',3.139,101.687,'Asia/Kuala_Lumpur'],['Singapore',1.352,103.820,'Asia/Singapore'],['Hong Kong',22.319,114.169,'Asia/Hong_Kong'],['Beijing',39.904,116.407,'Asia/Shanghai'],['Seoul',37.567,126.978,'Asia/Seoul'],['Tokyo',35.676,139.650,'Asia/Tokyo'],['Sydney',-33.869,151.209,'Australia/Sydney'],['Melbourne',-37.814,144.963,'Australia/Melbourne'],['Auckland',-36.848,174.763,'Pacific/Auckland'],['New York',40.713,-74.006,'America/New_York'],['Boston',42.360,-71.059,'America/New_York'],['Toronto',43.653,-79.383,'America/Toronto'],['Chicago',41.878,-87.630,'America/Chicago'],['Dallas',32.777,-96.797,'America/Chicago'],['Houston',29.760,-95.370,'America/Chicago'],['Seattle',47.606,-122.332,'America/Los_Angeles'],['San Francisco',37.775,-122.419,'America/Los_Angeles'],['Los Angeles',34.052,-118.244,'America/Los_Angeles'],['Vancouver',49.283,-123.121,'America/Vancouver'],['Mexico City',19.433,-99.133,'America/Mexico_City'],['São Paulo',-23.551,-46.633,'America/Sao_Paulo']]]
+];
+const ALL = PLACES.flatMap(([g, l]) => l.map(p => ({name: p[0], lat: p[1], lon: p[2], tz: p[3], country: g === 'India' ? 'India' : ''})));
+
+/* ---------- astronomy ---------- */
+const RAD = Math.PI/180, DEG = 180/Math.PI;
+const rev = x => ((x % 360) + 360) % 360;
+const sd = x => Math.sin(x*RAD), cd = x => Math.cos(x*RAD);
+function kepler(M, e){ let E = M + e*DEG*sd(M)*(1 + e*cd(M)); for (let k = 0; k < 6; k++) E -= (E - e*DEG*sd(E) - M) / (1 - e*cd(E)); return E; }
+function orbit(N, i, w, a, e, M){
+  M = rev(M); const E = kepler(M, e);
+  const xv = a*(cd(E) - e), yv = a*Math.sqrt(1 - e*e)*sd(E), v = Math.atan2(yv, xv)*DEG, r = Math.hypot(xv, yv);
+  return {x: r*(cd(N)*cd(v+w) - sd(N)*sd(v+w)*cd(i)), y: r*(sd(N)*cd(v+w) + cd(N)*sd(v+w)*cd(i)), z: r*sd(v+w)*sd(i), M};
+}
+const sph = p => ({lon: rev(Math.atan2(p.y, p.x)*DEG), lat: Math.atan2(p.z, Math.hypot(p.x, p.y))*DEG, r: Math.hypot(p.x, p.y, p.z)});
+const rect = (lon, lat, r) => ({x: r*cd(lon)*cd(lat), y: r*sd(lon)*cd(lat), z: r*sd(lat)});
+function eq(lon, lat, d){ /* ecliptic of date -> equatorial J2000 */
+  const p = rect(lon - 3.82394e-5*d, lat, 1), ecl = 23.4393;
+  const ye = p.y*cd(ecl) - p.z*sd(ecl), ze = p.y*sd(ecl) + p.z*cd(ecl);
+  return {ra: rev(Math.atan2(ye, p.x)*DEG), dec: Math.atan2(ze, Math.hypot(p.x, ye))*DEG};
+}
+const EL = {
+  Mercury: d => [48.3313+3.24587e-5*d, 7.0047+5e-8*d, 29.1241+1.01444e-5*d, 0.387098, 0.205635+5.59e-10*d, 168.6562+4.0923344368*d],
+  Venus:   d => [76.6799+2.4659e-5*d, 3.3946+2.75e-8*d, 54.891+1.38374e-5*d, 0.72333, 0.006773-1.302e-9*d, 48.0052+1.6021302244*d],
+  Mars:    d => [49.5574+2.11081e-5*d, 1.8497-1.78e-8*d, 286.5016+2.92961e-5*d, 1.523688, 0.093405+2.516e-9*d, 18.6021+0.5240207766*d],
+  Jupiter: d => [100.4542+2.76854e-5*d, 1.303-1.557e-7*d, 273.8777+1.64505e-5*d, 5.20256, 0.048498+4.469e-9*d, 19.895+0.0830853001*d],
+  Saturn:  d => [113.6634+2.3898e-5*d, 2.4886-1.081e-7*d, 339.3939+2.97661e-5*d, 9.55475, 0.055546-9.499e-9*d, 316.967+0.0334442282*d]
+};
+function bodies(jd){
+  const d = jd - 2451543.5;
+  const ws = 282.9404 + 4.70935e-5*d, es = 0.016709 - 1.151e-9*d, Ms = rev(356.047 + 0.9856002585*d);
+  const Es = kepler(Ms, es), xv = cd(Es) - es, yv = Math.sqrt(1 - es*es)*sd(Es);
+  const sunLon = rev(Math.atan2(yv, xv)*DEG + ws), rs = Math.hypot(xv, yv);
+  const xs = rs*cd(sunLon), ys = rs*sd(sunLon);
+  const out = {Sun: {...eq(sunLon, 0, d), lon: sunLon}};
+  /* moon */
+  const Nm = 125.1228 - 0.0529538083*d, wm = 318.0634 + 0.1643573223*d, Mm = rev(115.3654 + 13.0649929509*d);
+  const mo = sph(orbit(Nm, 5.1454, wm, 60.2666, 0.0549, Mm));
+  const Ls = Ms + ws, Lm = Mm + wm + Nm, D = Lm - Ls, F = Lm - Nm;
+  mo.lon += -1.274*sd(Mm-2*D) + 0.658*sd(2*D) - 0.186*sd(Ms) - 0.059*sd(2*Mm-2*D) - 0.057*sd(Mm-2*D+Ms) + 0.053*sd(Mm+2*D) + 0.046*sd(2*D-Ms) + 0.041*sd(Mm-Ms) - 0.035*sd(D) - 0.031*sd(Mm+Ms) - 0.015*sd(2*F-2*D) + 0.011*sd(Mm-4*D);
+  mo.lat += -0.173*sd(F-2*D) - 0.055*sd(Mm-F-2*D) - 0.046*sd(Mm+F-2*D) + 0.033*sd(F+2*D) + 0.017*sd(2*Mm+F);
+  mo.r += -0.58*cd(Mm-2*D) - 0.46*cd(2*D);
+  out.Moon = {...eq(mo.lon, mo.lat, d), lon: rev(mo.lon), dist: mo.r};
+  out.Rahu = {lon: rev(Nm), ra: 0, dec: 0};
+  /* planets */
+  const Mj = rev(19.895 + 0.0830853001*d), Msat = rev(316.967 + 0.0334442282*d);
+  for (const [n, f] of Object.entries(EL)) {
+    const h = sph(orbit(...f(d)));
+    if (n === 'Jupiter') h.lon += -0.332*sd(2*Mj-5*Msat-67.6) - 0.056*sd(2*Mj-2*Msat+21) + 0.042*sd(3*Mj-5*Msat+21) - 0.036*sd(Mj-2*Msat) + 0.022*cd(Mj-Msat) + 0.023*sd(2*Mj-3*Msat+52) - 0.016*sd(Mj-5*Msat-69);
+    if (n === 'Saturn') { h.lon += 0.812*sd(2*Mj-5*Msat-67.6) - 0.229*cd(2*Mj-4*Msat-2) + 0.119*sd(Mj-2*Msat-3) + 0.046*sd(2*Mj-6*Msat-69) + 0.014*sd(Mj-3*Msat+32); h.lat += -0.02*cd(2*Mj-4*Msat-2) + 0.018*sd(2*Mj-6*Msat-49); }
+    const p = rect(h.lon, h.lat, h.r), g = sph({x: p.x + xs, y: p.y + ys, z: p.z});
+    out[n] = {...eq(g.lon, g.lat, d), lon: g.lon};
+  }
+  return out;
+}
+function lst(jd, lon){ const t = jd - 2451545; return rev(280.46061837 + 360.98564736629*t + lon - 0.01281*t/365.25); }
+function tzOffsetMin(ms, tz){
+  const p = new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(new Date(ms));
+  const g = t => +p.find(x => x.type === t).value;
+  return (Date.UTC(g('year'), g('month')-1, g('day'), g('hour') % 24, g('minute'), g('second')) - ms) / 6e4;
+}
+function toUtc(dateStr, timeStr, place){
+  const [y, m, d] = dateStr.split('-').map(Number), [hh, mm] = timeStr.split(':').map(Number);
+  const guess = Date.UTC(y, m-1, d, hh, mm);
+  if (place.tz) { let off = tzOffsetMin(guess, place.tz); const off2 = tzOffsetMin(guess - off*6e4, place.tz); return guess - off2*6e4; }
+  return guess - (place.utc || 0)*36e5;
+}
+window.skyCalc = {bodies, lst, toUtc};
+
+/* ---------- state ---------- */
+const SAMPLE = {name: '', place: 'Hyderabad', lat: 17.385, lon: 78.487, utc: 5.5, date: '2000-06-15', time: '23:30', unknown: false, note: '', style: 'night', lines: true, names: true, mw: true, grid: true, zod: false, sample: true, people: []};
+let S;
+const save = () => { try { localStorage.setItem('birthsky', JSON.stringify(S)); } catch(e) {} };
+window.claude?.hot?.snapshot?.(() => S);
+const place = () => S.place === '__custom' ? {name: 'Custom location', lat: +S.lat || 0, lon: +S.lon || 0, utc: +S.utc || 0, country: ''} : ALL.find(p => p.name === S.place) || ALL[0];
+
+/* star trig, once */
+const ST = DATA.stars.map(s => ({ra: rev(s[0]), sdc: sd(s[1]), cdc: cd(s[1]), mag: s[2], bv: s[3], name: s[4]}));
+
+/* ---------- the poster ---------- */
+const W = 1000, H = 1414, CX = 500, CY = 520, R = 405;
+const PAL = {
+  night: {bg: '#0b1024', disc: '#0f1733', disc2: '#070b1a', ring: '#c9d4f2', star: '#fff', line: '#8ea6e0', mw: '#c4d2ff', mwA: .045, lab: '#a9b6dc', grid: '#5b6a99', title: '#f4f1ea', sub: '#b8c0d8', moonDark: '#1f2747', moonLit: '#f4efe0'},
+  paper: {bg: '#ffffff', disc: '#ffffff', disc2: '#ffffff', ring: '#1b2236', star: '#111522', line: '#3b4a7a', mw: '#2b3a66', mwA: .05, lab: '#4a5577', grid: '#9aa3bd', title: '#111522', sub: '#4a5068', moonDark: '#dde0e8', moonLit: '#ffffff'}
+};
+const PCOL = {Mercury: '#c9c2b5', Venus: '#fff1c9', Mars: '#ff8a65', Jupiter: '#f3d9b1', Saturn: '#e6cf8f'};
+const DIRS = ['north','north-east','east','south-east','south','south-west','west','north-west'];
+const dirOf = az => DIRS[Math.round(rev(az)/45) % 8];
+
+function compute(){
+  const p = place(), time = S.unknown ? '22:00' : (S.time || '00:00');
+  const utc = toUtc(S.date, time, p), jd = utc/864e5 + 2440587.5, L = lst(jd, p.lon);
+  const sl = sd(p.lat), cl = cd(p.lat);
+  const altaz = (ra, sdc, cdc) => { const h = L - ra, ch = cd(h); const sa = sl*sdc + cl*cdc*ch; const alt = Math.asin(Math.max(-1, Math.min(1, sa)))*DEG; const az = rev(Math.atan2(-cdc*sd(h), sdc*cl - cdc*sl*ch)*DEG); return [alt, az]; };
+  const B = bodies(jd), bh = {};
+  for (const [n, b] of Object.entries(B)) { if (n === 'Rahu') { bh[n] = b; continue; } const [alt, az] = altaz(b.ra, sd(b.dec), cd(b.dec)); bh[n] = {...b, alt, az}; }
+  const m = bh.Moon, par = Math.asin(1/m.dist)*DEG; m.alt -= par*cd(m.alt);
+  return {p, utc, jd, altaz, bh, time};
+}
+function proj(alt, az, clamp){
+  let r = R*Math.tan((90 - alt)*RAD/2);
+  if (clamp && r > clamp*R) r = clamp*R;
+  return [CX - r*sd(az), CY - r*cd(az)];
+}
+const f1 = x => x.toFixed(1);
+
+function posterSVG(){
+  const C = compute(), P = PAL[S.style], {altaz, bh} = C;
+  let mw = '', lines = '', stars = '', labels = '', grid = '', bodiesSvg = '';
+  if (S.mw) {
+    for (const [, rings] of DATA.milky) {
+      const dd = rings.map(ring => 'M' + ring.map(([ra, dec]) => { const [a, z] = altaz(rev(ra), sd(dec), cd(dec)); return proj(a, z, 2.6).map(f1).join(' '); }).join('L') + 'Z').join('');
+      mw += `<path d="${dd}" fill="${P.mw}" fill-opacity="${P.mwA}" fill-rule="evenodd"/>`;
+    }
+  }
+  if (S.grid) {
+    grid = [30, 60].map(a => `<circle cx="${CX}" cy="${CY}" r="${f1(R*Math.tan((90-a)*RAD/2))}" fill="none" stroke="${P.grid}" stroke-opacity=".35" stroke-width=".7" stroke-dasharray="2 5"/>`).join('')
+      + `<circle cx="${CX}" cy="${CY}" r="1.6" fill="${P.grid}" fill-opacity=".6"/>`;
+  }
+  if (S.lines) {
+    let dd = '';
+    for (const [, segs] of DATA.lines) for (const seg of segs) {
+      let prev = null;
+      for (const [ra, dec] of seg) {
+        const [a, z] = altaz(rev(ra), sd(dec), cd(dec));
+        const pt = a > -25 ? proj(a, z) : null;
+        if (pt && prev) dd += `M${f1(prev[0])} ${f1(prev[1])}L${f1(pt[0])} ${f1(pt[1])}`;
+        prev = pt;
+      }
+    }
+    lines = `<path d="${dd}" fill="none" stroke="${P.line}" stroke-opacity=".55" stroke-width=".85" stroke-linecap="round"/>`;
+  }
+  if (S.zod) {
+    const dEc = C.jd - 2451543.5; let dd = '', prev = null;
+    for (let l = 0; l <= 360; l += 2) { const e = eq(l, 0, dEc), [a, z] = altaz(e.ra, sd(e.dec), cd(e.dec)); const pt = a > -25 ? proj(a, z) : null; if (pt && prev) dd += `M${f1(prev[0])} ${f1(prev[1])}L${f1(pt[0])} ${f1(pt[1])}`; prev = pt; }
+    lines += `<path d="${dd}" fill="none" stroke="${S.style === 'paper' ? '#b5651d' : '#ffd28a'}" stroke-opacity=".55" stroke-width="1" stroke-dasharray="4 4"/>`;
+  }
+  const bvCol = bv => S.style === 'paper' ? P.star : bv < 0 ? '#cfdcff' : bv < .4 ? '#eef2ff' : bv < .8 ? '#fff7e8' : bv < 1.3 ? '#ffe4c4' : '#ffd0a8';
+  const named = [];
+  for (const s of ST) {
+    const [a, z] = altaz(s.ra, s.sdc, s.cdc); if (a < -1) continue;
+    const [x, y] = proj(a, z), r = .45 + .32*Math.pow(Math.max(0, 5.8 - s.mag), 1.15), c = bvCol(s.bv);
+    if (S.style === 'night' && s.mag < 1.6) stars += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r*2.8)}" fill="${c}" fill-opacity=".12"/>`;
+    stars += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r.toFixed(2)}" fill="${c}"/>`;
+    if (s.name && s.mag <= 1.6 && a > 4) named.push([x, y, r, s.name, a]);
+  }
+  if (S.names) {
+    const placed = [], clear = (x, y, dx, dy) => placed.every(([px, py]) => Math.abs(px - x) > dx || Math.abs(py - y) > dy);
+    for (const [x, y, r, n] of named.sort((a, b) => a[2] < b[2] ? 1 : -1)) {
+      if (!clear(x, y, 60, 16)) continue; placed.push([x + 30, y]);
+      labels += `<text x="${f1(x + r + 4)}" y="${f1(y + 4)}" font-size="11.5" fill="${P.lab}">${esc(n)}</text>`;
+    }
+    for (const c of DATA.cons) {
+      if (+c[2] > 2) continue;
+      const [a, z] = altaz(rev(c[3]), sd(c[4]), cd(c[4])); if (a < 10) continue;
+      const [x, y] = proj(a, z);
+      if (!clear(x, y, 55, 16)) continue; placed.push([x, y]);
+      labels += `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-size="12.5" font-style="italic" font-family="Cormorant Garamond, Georgia, serif" fill="${P.lab}" fill-opacity=".85">${esc(c[1])}</text>`;
+    }
+  }
+  /* planets, sun, moon */
+  for (const n of Object.keys(PCOL)) {
+    const b = bh[n]; if (b.alt < 0) continue;
+    const [x, y] = proj(b.alt, b.az), col = S.style === 'paper' ? '#111522' : PCOL[n];
+    bodiesSvg += `<circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="none" stroke="${col}" stroke-opacity=".6" stroke-width="1"/><circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="${col}"/>`
+      + (S.names ? `<text x="${f1(x + 10)}" y="${f1(y - 7)}" font-size="13" font-style="italic" font-family="Cormorant Garamond, Georgia, serif" fill="${col}">${n}</text>` : '');
+  }
+  const sun = bh.Sun, moon = bh.Moon;
+  if (sun.alt > 0) { const [x, y] = proj(sun.alt, sun.az); bodiesSvg += `<circle cx="${f1(x)}" cy="${f1(y)}" r="13" fill="#ffd27a" fill-opacity=".25"/><circle cx="${f1(x)}" cy="${f1(y)}" r="8" fill="#ffd27a"/>` + (S.names ? `<text x="${f1(x + 14)}" y="${f1(y - 10)}" font-size="13" font-style="italic" font-family="Cormorant Garamond, Georgia, serif" fill="${P.lab}">Sun</text>` : ''); }
+  const elong = rev(moon.lon - sun.lon), k = (1 - cd(elong))/2;
+  if (moon.alt > 0) {
+    const [x, y] = proj(moon.alt, moon.az), [sx, sy] = proj(sun.alt, sun.az, 6);
+    const ang = Math.atan2(sy - y, sx - x)*DEG, rm = 11, rx = rm*Math.abs(2*k - 1);
+    bodiesSvg += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(ang)})"><circle r="${rm+6}" fill="${P.moonLit}" fill-opacity="${S.style === 'night' ? .08 : 0}"/><circle r="${rm}" fill="${P.moonDark}" stroke="${P.ring}" stroke-opacity=".4" stroke-width=".6"/>`
+      + `<path d="M0 ${-rm} A${rm} ${rm} 0 0 1 0 ${rm} A${f1(rx)} ${rm} 0 0 ${k > .5 ? 1 : 0} 0 ${-rm}Z" fill="${P.moonLit}" stroke="${S.style === 'paper' ? '#111522' : 'none'}" stroke-width=".6"/></g>`
+      + (S.names ? `<text x="${f1(x + 16)}" y="${f1(y + 4)}" font-size="13" font-style="italic" font-family="Cormorant Garamond, Georgia, serif" fill="${P.lab}">Moon</text>` : '');
+  }
+  /* cardinal marks */
+  const card = [['N', 0], ['E', 90], ['S', 180], ['W', 270]].map(([t, az]) => { const x = CX - (R + 30)*sd(az), y = CY - (R + 30)*cd(az) + 6; return `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-size="17" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" fill="${P.sub}">${t}</text>`; }).join('');
+  const ticks = Array.from({length: 72}, (_, i) => { const az = i*5, l = i % 18 === 0 ? 0 : i % 2 ? 4 : 8; if (!l) return ''; const a = [CX - (R + 6)*sd(az), CY - (R + 6)*cd(az)], b = [CX - (R + 6 + l)*sd(az), CY - (R + 6 + l)*cd(az)]; return `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`; }).join('');
+  /* text */
+  const day = sun.alt > -6;
+  const nm = S.name.trim().split(/\s+/)[0];
+  const title = S.nowMode ? `${day ? 'The sky' : 'Tonight\'s sky'} over ${C.p.name}` : nm ? `The sky the ${day ? 'day' : 'night'} ${nm} was born` : `The sky the ${day ? 'day' : 'night'} you were born`;
+  const p = C.p, latS = `${Math.abs(p.lat).toFixed(2)}° ${p.lat >= 0 ? 'N' : 'S'}`, lonS = `${Math.abs(p.lon).toFixed(2)}° ${p.lon >= 0 ? 'E' : 'W'}`;
+  const [yy, mo, dd] = S.date.split('-').map(Number), dObj = new Date(yy, mo - 1, dd);
+  const [hh, mi] = C.time.split(':').map(Number), t12 = `${(hh % 12) || 12}:${pad(mi)} ${hh < 12 ? 'AM' : 'PM'}`;
+  const dateLine = `${dObj.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}${S.unknown ? '' : ' at ' + t12}`;
+  const placeLine = `${p.name}${p.country ? ', ' + p.country : ''}  ·  ${latS}, ${lonS}`;
+  const noteLine = S.note.trim();
+  let zodLine = '';
+  if (S.zod) { const A = astro(C), r = i => RASI[i][0]; zodLine = (A.moonRange && A.moonRange[0] !== A.moonRange[1] ? '' : `Rashi ${r(A.moonR)}  ·  ${NAK[A.nak]} nakshatra`) + (A.lagna !== undefined ? `  ·  ${r(A.lagna)} lagna` : '') + `  ·  Sun in ${r(A.sunS)}`; zodLine = zodLine.replace(/^  ·  /, ''); }
+  window.__notes = notes(C, elong, k); window.__C = C;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Manrope, Helvetica Neue, Arial, sans-serif">
+  <defs><radialGradient id="sk" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${P.disc}"/><stop offset="1" stop-color="${P.disc2}"/></radialGradient><clipPath id="cp"><circle cx="${CX}" cy="${CY}" r="${R}"/></clipPath></defs>
+  <rect width="${W}" height="${H}" fill="${P.bg}"/>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#sk)"/>
+  <g clip-path="url(#cp)">${mw}${grid}${lines}${stars}${labels}${bodiesSvg}</g>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${P.ring}" stroke-width="1.4"/>
+  <circle cx="${CX}" cy="${CY}" r="${R + 6}" fill="none" stroke="${P.ring}" stroke-opacity=".5" stroke-width=".6"/>
+  <path d="${ticks}" stroke="${P.ring}" stroke-opacity=".55" stroke-width=".7"/>${card}
+  <text x="${CX}" y="1060" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="600" font-size="${title.length > 34 ? 46 : 54}" fill="${P.title}">${esc(title)}</text>
+  <text x="${CX}" y="1112" text-anchor="middle" font-size="17" fill="${P.sub}">${esc(dateLine)}</text>
+  <text x="${CX}" y="1142" text-anchor="middle" font-size="17" fill="${P.sub}">${esc(placeLine)}</text>
+  <line x1="${CX - 40}" y1="1180" x2="${CX + 40}" y2="1180" stroke="${P.sub}" stroke-opacity=".5"/>
+  <text x="${CX}" y="1222" text-anchor="middle" font-size="15" fill="${P.sub}">${esc(window.__notes.line)}</text>
+  ${zodLine ? `<text x="${CX}" y="1252" text-anchor="middle" font-size="15" fill="${P.sub}">${esc(zodLine)}</text>` : ''}
+  ${noteLine ? `<text x="${CX}" y="${zodLine ? 1316 : 1290}" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="30" fill="${P.title}">${esc(noteLine)}</text>` : ''}
+  </svg>`;
+}
+
+function where(alt, az){ return alt > 70 ? 'almost overhead' : alt < 15 ? `low in the ${dirOf(az)}` : `in the ${dirOf(az)}`; }
+function notes(C, elong, k){
+  const {bh, altaz} = C, moon = bh.Moon, sun = bh.Sun;
+  const ph = elong < 12 || elong > 348 ? 'new moon' : elong < 80 ? 'waxing crescent' : elong < 100 ? 'first quarter moon' : k > .97 ? 'full moon' : elong < 180 ? 'waxing gibbous moon' : elong < 192 ? 'full moon' : elong < 260 ? 'waning gibbous moon' : elong < 280 ? 'last quarter moon' : 'waning crescent';
+  const pct = Math.round(k*100);
+  const up = Object.keys(PCOL).filter(n => bh[n].alt > 0);
+  let best = null; for (const s of ST) { if (s.mag > 1.6 || !s.name) continue; const [a, z] = altaz(s.ra, s.sdc, s.cdc); if (a > 0 && (!best || a > best.a)) best = {n: s.name, a, z}; }
+  const cards = [
+    ['The moon', moon.alt > 0 ? `A ${ph}, ${pct}% lit, ${where(moon.alt, moon.az)}.` : `A ${ph}, ${pct}% lit, below the horizon at that moment.`],
+    ['Planets', up.length ? `${up.length === 1 ? up[0] + ' was' : up.slice(0, -1).join(', ') + ' and ' + up.at(-1) + ' were'} above the horizon: ${up.map(n => n + ' ' + where(bh[n].alt, bh[n].az)).join('; ')}.` : 'No bright planets were above the horizon.'],
+    ['The sun', sun.alt > 0 ? `Up, ${Math.round(sun.alt)}° high in the ${dirOf(sun.az)}. These stars were there, hidden behind a bright sky.` : sun.alt > -18 ? `Just below the horizon (${Math.round(-sun.alt)}°), so the sky was still in twilight.` : `${Math.round(-sun.alt)}° below the horizon. It was fully dark.`],
+    ['Highest bright star', best ? `${best.n}, ${Math.round(best.a)}° up, ${where(best.a, best.z)}.` : 'No first-magnitude star was up.']
+  ];
+  const line = (moon.alt > 0 ? `A ${ph}, ${pct}% lit` : `The ${ph} below the horizon`) + (up.length ? `  ·  ${up.join(', ')} ${up.length > 1 ? 'were' : 'was'} up` : '') + (best ? `  ·  ${best.n} ${where(best.a, best.z)}` : '');
+  return {cards, line};
+}
+
+const RASI = [['Mesha','మేషం','Aries'],['Vrishabha','వృషభం','Taurus'],['Mithuna','మిథునం','Gemini'],['Karka','కర్కాటకం','Cancer'],['Simha','సింహం','Leo'],['Kanya','కన్య','Virgo'],['Tula','తుల','Libra'],['Vrischika','వృశ్చికం','Scorpio'],['Dhanu','ధనుస్సు','Sagittarius'],['Makara','మకరం','Capricorn'],['Kumbha','కుంభం','Aquarius'],['Meena','మీనం','Pisces']];
+const NAK = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
+const ayanamsa = jd => 23.853 + 0.013969*(jd - 2451545)/365.25;
+function ascendant(jd, lat, lon){
+  const t = jd - 2451545, eps = 23.4393 - 3.563e-7*(jd - 2451543.5), th = rev(280.46061837 + 360.98564736629*t + lon);
+  return rev(Math.atan2(cd(th), -(sd(th)*cd(eps) + Math.tan(lat*RAD)*sd(eps)))*DEG);
+}
+function astro(C){
+  const ay = ayanamsa(C.jd), sid = x => rev(x - ay);
+  const sunT = C.bh.Sun.lon, sunS = sid(sunT), moonS = sid(C.bh.Moon.lon);
+  const ri = x => Math.floor(x/30), nk = x => Math.floor(x/(40/3)), pada = x => Math.floor((x % (40/3))/(10/3)) + 1;
+  const nearSign = x => { const m = x % 30; return m < .5 || m > 29.5; }, nearNak = x => { const m = x % (40/3); return m < .3 || m > 40/3 - .3; };
+  const R = i => RASI[i];
+  const out = {moonR: ri(moonS), nak: nk(moonS), pada: pada(moonS), sunS: ri(sunS), sunT: ri(sunT), moonNear: nearSign(moonS), nakNear: nearNak(moonS), sunNear: nearSign(sunS)};
+  if (S.unknown) {
+    const p = C.p, a = toUtc(S.date, '00:00', p), b = toUtc(S.date, '23:59', p);
+    const m0 = sid(bodies(a/864e5 + 2440587.5).Moon.lon), m1 = sid(bodies(b/864e5 + 2440587.5).Moon.lon);
+    out.moonRange = [ri(m0), ri(m1)]; out.nakRange = [nk(m0), nk(m1)];
+  } else {
+    const asc = sid(ascendant(C.jd, C.p.lat, C.p.lon)); out.lagna = ri(asc); out.lagNear = (asc % 30) < 1 || (asc % 30) > 29;
+    out.ascT = ascendant(C.jd, C.p.lat, C.p.lon);
+  }
+  return out;
+}
+window.skyCalc.ascendant = ascendant; window.skyCalc.eq = eq; window.skyCalc.astro = () => astro(window.__C);
+function drawSigns(C){
+  const A = astro(C), r = i => RASI[i], near = '<p class="warn">Very close to the boundary with the next sign, so check with a panchangam.</p>';
+  const cards = [];
+  if (A.moonRange && A.moonRange[0] !== A.moonRange[1]) cards.push(['Rashi (moon sign)', `${r(A.moonRange[0])[0]} or ${r(A.moonRange[1])[0]}`, `${r(A.moonRange[0])[1]} / ${r(A.moonRange[1])[1]}`, `The moon changed sign during that day, so your birth time decides which one.`, '']);
+  else cards.push(['Rashi (moon sign)', r(A.moonR)[0], r(A.moonR)[1], `${r(A.moonR)[2]} in English. In Indian astrology this is the sign that matters most.`, A.moonNear ? near : '']);
+  if (A.nakRange && A.nakRange[0] !== A.nakRange[1]) cards.push(['Nakshatra (birth star)', `${NAK[A.nakRange[0]]} or ${NAK[A.nakRange[1]]}`, '', 'The moon moved between birth stars that day. With the time, this narrows to one.', '']);
+  else cards.push(['Nakshatra (birth star)', NAK[A.nak], A.nakRange ? '' : `Pada ${A.pada}`, 'The 27 lunar mansions, each split into 4 padas.', A.nakNear ? '<p class="warn">Right at the edge of the next nakshatra, so check with a panchangam.</p>' : '']);
+  if (A.lagna !== undefined) cards.push(['Lagna (ascendant)', r(A.lagna)[0], r(A.lagna)[1], `${r(A.lagna)[2]} in English. This was the sign rising on the eastern horizon at that minute.`, A.lagNear ? '<p class="warn">Within a degree of the next sign. A few minutes of birth time can change it.</p>' : '']);
+  else cards.push(['Lagna (ascendant)', 'Needs the time', '', 'The rising sign changes about every two hours, so it needs your birth time.', '']);
+  cards.push(['Sun sign', `${r(A.sunS)[0]} · ${r(A.sunT)[2]}`, r(A.sunS)[1], `Indian (sidereal): ${r(A.sunS)[0]}. Western (tropical): ${r(A.sunT)[2]}.`, A.sunNear ? '<p class="warn">The sun was changing signs within a day of your birth.</p>' : '']);
+  $('signs').innerHTML = cards.map(([h, b, te, p, w]) => `<div class="sg"><h3>${esc(h)}</h3><b>${esc(b)}</b>${te ? `<div class="te">${esc(te)}</div>` : ''}<p>${esc(p)}</p>${w}</div>`).join('');
+  return A;
+}
+
+const GRAHA = [['Lagna','La','ల'],['Sun','Su','ర'],['Moon','Mo','చం'],['Mars','Ma','కు'],['Mercury','Me','బు'],['Jupiter','Ju','గు'],['Venus','Ve','శు'],['Saturn','Sa','శ'],['Rahu','Ra','రా'],['Ketu','Ke','కే']];
+const RASI_TE = ['మేషం','వృషభం','మిథునం','కర్కాటకం','సింహం','కన్య','తుల','వృశ్చికం','ధనుస్సు','మకరం','కుంభం','మీనం'];
+const SI_POS = {11:[0,0],0:[1,0],1:[2,0],2:[3,0],3:[3,1],4:[3,2],5:[3,3],6:[2,3],7:[1,3],8:[0,3],9:[0,2],10:[0,1]};
+function grahas(C){
+  const ay = ayanamsa(C.jd), sid = x => rev(x - ay), B1 = bodies(C.jd + 1);
+  const L = {Lagna: S.unknown ? null : sid(ascendant(C.jd, C.p.lat, C.p.lon)), Sun: sid(C.bh.Sun.lon), Moon: sid(C.bh.Moon.lon)};
+  for (const n of ['Mars','Mercury','Jupiter','Venus','Saturn']) L[n] = sid(C.bh[n].lon);
+  L.Rahu = sid(C.bh.Rahu.lon); L.Ketu = rev(L.Rahu + 180);
+  const retro = {}; for (const n of ['Mars','Mercury','Jupiter','Venus','Saturn']) { let dl = B1[n].lon - C.bh[n].lon; dl = ((dl + 540) % 360) - 180; retro[n] = dl < 0; }
+  return {L, retro};
+}
+const dms = x => { const d = Math.floor(x % 30), m = Math.floor((x % 1)*60); return `${d}° ${String(m).padStart(2, '0')}′`; };
+function jathakamSVG(C){
+  const {L, retro} = grahas(C), cell = 120, W = 480;
+  const inSign = Array.from({length: 12}, () => []);
+  for (const [n, ab, te] of GRAHA) if (L[n] != null) inSign[Math.floor(L[n]/30)].push({n, ab, te, r: retro[n]});
+  let g = '';
+  for (let s = 0; s < 12; s++) {
+    const [cx, cy] = SI_POS[s], x = cx*cell, y = cy*cell;
+    g += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="#131a2e" stroke="#3a4670" stroke-width="1.5"/>`;
+    g += `<text x="${x + 8}" y="${y + 18}" font-size="12" fill="#7f8bb0">${esc(RASI[s][0])}</text>`;
+    inSign[s].forEach((p, i) => {
+      const col = i % 2, row = Math.floor(i/2), px = x + 12 + col*54, py = y + 46 + row*26;
+      const c = p.n === 'Lagna' ? '#a9c6ff' : '#eef0f7';
+      g += `<text x="${px}" y="${py}" font-size="17" font-weight="700" fill="${c}">${p.ab}${p.r ? '<tspan font-size="11" font-weight="400"> R</tspan>' : ''}</text><text x="${px}" y="${py + 13}" font-size="11" fill="#9aa3bd" font-family="Noto Sans Telugu, Telugu Sangam MN, sans-serif">${p.te}</text>`;
+    });
+    if (L.Lagna != null && Math.floor(L.Lagna/30) === s) g += `<line x1="${x}" y1="${y + 28}" x2="${x + 28}" y2="${y}" stroke="#a9c6ff" stroke-width="1.5"/>`;
+  }
+  const nm = S.name.trim() || 'Rasi chart';
+  const [yy, mo, dd] = S.date.split('-').map(Number);
+  g += `<rect x="${cell}" y="${cell}" width="${cell*2}" height="${cell*2}" fill="#0b1024" stroke="#3a4670" stroke-width="1.5"/>
+  <text x="${W/2}" y="${cell + 92}" text-anchor="middle" font-size="26" font-style="italic" font-weight="600" font-family="Cormorant Garamond, Georgia, serif" fill="#f4f1ea">${esc(nm)}</text>
+  <text x="${W/2}" y="${cell + 122}" text-anchor="middle" font-size="13" fill="#9aa3bd">${esc(new Date(yy, mo - 1, dd).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}))}${S.unknown ? '' : ' · ' + esc(C.time)}</text>
+  <text x="${W/2}" y="${cell + 142}" text-anchor="middle" font-size="13" fill="#9aa3bd">${esc(C.p.name)}</text>
+  <text x="${W/2}" y="${cell + 172}" text-anchor="middle" font-size="12" fill="#7f8bb0">Rasi chakram · Lahiri</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${W + 4} ${W + 4}" font-family="Manrope, Helvetica Neue, Arial, sans-serif"><rect x="-2" y="-2" width="${W + 4}" height="${W + 4}" fill="#0b1024"/>${g}</svg>`;
+}
+function drawJathakam(C){
+  $('jchart').innerHTML = jathakamSVG(C);
+  const {L, retro} = grahas(C), NK = ['Ashwini','Bharani','Krittika','Rohini','Mrigasira','Arudra','Punarvasu','Pushyami','Ashlesha','Makha','Pubba','Uttara','Hasta','Chitta','Swati','Visakha','Anuradha','Jyeshta','Moola','Purvashadha','Uttarashadha','Sravanam','Dhanishta','Satabhisham','Purvabhadra','Uttarabhadra','Revati'];
+  $('jtab').innerHTML = GRAHA.map(([n, ab, te]) => { const x = L[n]; if (x == null) return `<tr><td>${n} <span class="tg">${te}</span></td><td colspan="3" class="mute">Needs the birth time</td></tr>`; const s = Math.floor(x/30); return `<tr><td>${n} <span class="tg">${te}</span>${retro[n] ? ' (R)' : ''}</td><td>${esc(RASI[s][0])} <span class="tg">${RASI_TE[s]}</span></td><td>${dms(x)}</td><td>${NK[Math.floor(x/(40/3))]}, pada ${Math.floor((x % (40/3))/(10/3)) + 1}</td></tr>`; }).join('');
+}
+
+function draw(){
+  $('poster').innerHTML = posterSVG();
+  drawJathakam(window.__C);
+  drawPeople();
+  drawSigns(window.__C);
+  $('notes').innerHTML = window.__notes.cards.map(([h, t]) => `<div><b>${esc(h)}</b><p>${esc(t)}</p></div>`).join('');
+  $('sampleNote').hidden = !S.sample;
+  $('customRow').hidden = S.place !== '__custom';
+  for (const b of $('style').children) b.setAttribute('aria-pressed', b.dataset.s === S.style);
+  save();
+}
+function fill(){
+  $('place').innerHTML = PLACES.map(([g, l]) => `<optgroup label="${g}">${l.map(p => `<option>${esc(p[0])}</option>`).join('')}</optgroup>`).join('') + '<option value="__custom">Somewhere else (enter coordinates)</option>';
+  for (const k of ['name', 'place', 'lat', 'lon', 'utc', 'date', 'time', 'note']) $(k).value = S[k] ?? '';
+  $('unknown').checked = S.unknown; $('time').disabled = S.unknown;
+  $('optLines').checked = S.lines; $('optNames').checked = S.names; $('optMw').checked = S.mw; $('optGrid').checked = S.grid; $('optZod').checked = !!S.zod;
+  draw();
+}
+$('ctl').addEventListener('input', e => {
+  const t = e.target, map = {optLines: 'lines', optNames: 'names', optMw: 'mw', optGrid: 'grid', optZod: 'zod', unknown: 'unknown'};
+  if (map[t.id]) S[map[t.id]] = t.checked; else if (t.id in S) S[t.id] = t.value; else return;
+  if (t.id === 'unknown') $('time').disabled = t.checked;
+  if (t.id === 'place' && t.value !== '__custom') { const p = ALL.find(x => x.name === t.value); if (p) { S.lat = p.lat; S.lon = p.lon; $('lat').value = p.lat; $('lon').value = p.lon; } }
+  if (['place', 'date', 'time', 'name', 'lat', 'lon', 'utc'].includes(t.id)) S.sample = false;
+  if (['date', 'time', 'name'].includes(t.id)) S.nowMode = false;
+  if (!S.date || (!S.time && !S.unknown)) return;
+  draw();
+});
+$('style').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.style = b.dataset.s; draw(); } });
+
+/* downloads */
+let DL = null;
+try { window.claude?.use?.('downloads')?.then(d => DL = d, () => {}); } catch(e) {}
+async function saveFile(filename, data, type){
+  if (DL) { try { await DL.save({filename, data}); return 'Saved.'; } catch(e) { return e?.code === 'declined' ? 'Not saved.' : 'Saving isn’t available here.'; } }
+  try { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type})); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return 'Saved.'; }
+  catch(e) { return 'Saving isn’t available here.'; }
+}
+const fname = ext => `birth-sky-${(S.name.trim() || 'map').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${S.date}.${ext}`;
+$('svgB').onclick = async () => { $('msg').textContent = await saveFile(fname('svg'), posterSVG(), 'image/svg+xml'); };
+$('png').onclick = () => {
+  $('msg').textContent = 'Drawing…';
+  const img = new Image(), u = URL.createObjectURL(new Blob([posterSVG()], {type: 'image/svg+xml'}));
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = 3508; c.height = 4960;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    c.toBlob(async b => { $('msg').textContent = b ? await saveFile(fname('png'), b, 'image/png') : 'Could not draw the image.'; }, 'image/png');
+  };
+  img.onerror = () => { $('msg').textContent = 'Could not draw the image.'; };
+  img.src = u;
+};
+if (window.top === window) { $('printB').hidden = false; $('printB').onclick = () => window.print(); $('bookPrint').hidden = false; }
+$('jPng').onclick = () => {
+  const img = new Image(), u = URL.createObjectURL(new Blob([$('jchart').innerHTML], {type: 'image/svg+xml'}));
+  img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1960; c.getContext('2d').drawImage(img, 0, 0, 1960, 1960); URL.revokeObjectURL(u); c.toBlob(async b => { $('jMsg').textContent = b ? await saveFile(fname('png').replace('birth-sky', 'jathakam'), b, 'image/png') : 'Could not draw.'; }, 'image/png'); };
+  img.src = u;
+};
+/* family sky book */
+const PKEYS = ['name', 'place', 'lat', 'lon', 'utc', 'date', 'time', 'unknown', 'note'];
+let cur = -1;
+function drawPeople(){
+  const ps = S.people || [];
+  $('people').innerHTML = ps.length ? ps.map((p, i) => `<span><button data-p="${i}" class="${i === cur ? 'on' : ''}">${esc(p.name || 'Unnamed')}</button><button class="x" data-del="${i}" aria-label="Remove ${esc(p.name || 'person')}">×</button></span>`).join('') : '<em>Save each family member to build a book of their skies.</em>';
+  $('bookRow').hidden = ps.length < 2;
+}
+$('saveP').onclick = () => {
+  S.people ||= []; const snap = Object.fromEntries(PKEYS.map(k => [k, S[k]]));
+  const i = S.people.findIndex(p => p.name && p.name === snap.name);
+  if (cur >= 0 && S.people[cur] && (S.people[cur].name === snap.name || !snap.name)) S.people[cur] = snap; else if (i >= 0) { S.people[i] = snap; cur = i; } else { S.people.push(snap); cur = S.people.length - 1; }
+  S.sample = false; draw(); $('msg').textContent = `Saved ${snap.name || 'this person'} to the family book.`;
+};
+$('people').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.del) { S.people.splice(+b.dataset.del, 1); cur = -1; draw(); return; }
+  cur = +b.dataset.p; Object.assign(S, S.people[cur]); S.nowMode = false; fill();
+});
+$('nowB').onclick = () => {
+  const p = place(), now = Date.now();
+  const off = p.tz ? tzOffsetMin(now, p.tz) : (+S.utc || 0)*60, t = new Date(now + off*6e4);
+  const evening = t.getUTCHours() < 18;
+  S.date = `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; S.time = evening ? '21:00' : `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`; S.unknown = false; S.name = ''; S.note = ''; S.nowMode = true; cur = -1;
+  fill(); $('msg').textContent = evening ? `Tonight's sky over ${p.name} at 9 PM. Change the time to see other hours.` : `The sky over ${p.name} right now.`;
+};
+function eachPerson(fn){ const keep = Object.fromEntries(PKEYS.map(k => [k, S[k]])); const out = []; for (const p of S.people) { Object.assign(S, p); out.push(fn(p)); } Object.assign(S, keep); return out; }
+$('bookPrint').onclick = () => { $('book').innerHTML = eachPerson(() => `<div class="pg">${posterSVG()}</div>`).join(''); draw(); document.body.classList.add('printbook'); window.print(); setTimeout(() => document.body.classList.remove('printbook'), 500); };
+$('bookPng').onclick = async () => {
+  const svgs = eachPerson(p => [p, posterSVG()]); draw();
+  for (const [p, svg] of svgs) {
+    $('msg').textContent = `Drawing ${p.name || 'unnamed'}…`;
+    const blob = await new Promise(res => { const img = new Image(), u = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'})); img.onload = () => { const c = document.createElement('canvas'); c.width = 3508; c.height = 4960; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(res, 'image/png'); }; img.onerror = () => res(null); img.src = u; });
+    if (!blob) continue;
+    const r = await saveFile(`birth-sky-${(p.name || 'map').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${p.date}.png`, blob, 'image/png');
+    if (r !== 'Saved.') { $('msg').textContent = r; return; }
+    await new Promise(r => setTimeout(r, 600));
+  }
+  $('msg').textContent = `Saved ${svgs.length} posters.`;
+};
+
+function start(d){
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('birthsky')); } catch(e) {}
+  S = {...SAMPLE, ...((d && d.date) ? d : saved || {})};
+  fill();
+}
+const h = window.claude?.hot;
+h?.ready ? h.ready(start) : start(h?.data ?? null);
+}
+</script>
+</body>
+</html>

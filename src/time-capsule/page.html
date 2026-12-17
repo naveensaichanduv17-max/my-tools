@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time capsule</title>
+<meta name="claude:search" content="A time capsule maker: write a letter to your future self, add predictions, goals, questions and photos, then seal it into a file that stays locked until a date you choose. The sealed file shows a vault with a live countdown and opens with a reveal, scoring your predictions. Also known as a letter to future self, future me, or digital time capsule.">
+<link data-tc rel="preconnect" href="https://fonts.googleapis.com">
+<link data-tc rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style data-tc>
+:root{color-scheme:dark;--bg:#0b3034;--deep:#06211f;--ink:#f2eee6;--mute:#a8c2bf;--line:rgba(242,238,230,.16);--coral:#ff6a4d;--mint:#7fd6c8;--paper:#fbfaf6;--pink:#1d2729;--hd:'Unbounded',system-ui,sans-serif;--ui:'Instrument Sans',system-ui,sans-serif;--lt:'Literata',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:17px;font-weight:500}
+p{margin:0 0 1em}.mute{color:var(--mute)}.small{font-size:14px}
+input,textarea,select{font:16px/1.5 var(--ui);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%}
+textarea{resize:vertical;min-height:88px}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+button{font:600 16px var(--ui);min-height:44px;border-radius:999px;padding:0 22px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button.go{background:var(--coral);border-color:var(--coral);color:#22100b}button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style data-tc>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--deep)}
+header b{font-family:var(--hd);font-weight:500;font-size:15px;letter-spacing:.01em}
+header a{color:var(--mint);font-size:14px}
+</style>
+<header data-tc><b>Time capsule</b><a href="#shelf" id="shelfLink">Your capsules</a></header>
+
+<!-- ============ COMPOSE ============ -->
+<main id="compose">
+<style data-tc>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}.hero .vault{order:-1;max-width:340px;margin:0 auto}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.chips button{font-weight:400;padding:0 16px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+.vault svg{width:100%;height:auto;display:block}
+</style>
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1 id="heroTitle">Write to the person you'll be in a year</h1>
+    <p class="mute" style="max-width:56ch">Write a letter, make some predictions, list a few goals and add photos. Then seal it all into one file that stays locked until the day you pick. Keep the file somewhere safe and forget about it.</p>
+    <div class="chips" role="group" aria-label="When should it open" id="presets"></div>
+    <div class="row2">
+      <div><label for="openAt">Opens on</label><input type="date" id="openAt"></div>
+      <div><label for="name">Your name</label><input id="name" placeholder="So future you knows who wrote it" autocomplete="off"></div>
+    </div>
+  </div>
+  <div class="vault" id="vaultA" aria-hidden="true"></div>
+</div></section>
+
+<style data-tc>
+.paper{background:var(--paper);color:var(--pink);border-radius:6px;padding:clamp(22px,4vw,48px);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.paper textarea{background:transparent;border:0;border-radius:0;color:var(--pink);font:18px/1.8 var(--lt);min-height:340px;padding:0;background-image:linear-gradient(transparent calc(1.8em - 1px),rgba(29,39,41,.12) 0);background-size:100% 1.8em;background-attachment:local}
+.paper textarea::placeholder{color:#8a9597}
+.paper .to{font:600 20px var(--lt);margin-bottom:12px}
+.sec{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:780px){.sec{grid-template-columns:minmax(0,1fr)}}
+.sec>div:first-child p{color:var(--mute)}
+</style>
+<section class="band" style="background:var(--deep)"><div class="wrap sec">
+  <div><h2>The letter</h2><p>Write the way you'd talk to an old friend who knows everything about you except the last year.</p></div>
+  <div class="paper"><div class="to" id="dearLine">Dear me,</div>
+    <textarea id="letter" aria-label="Your letter" placeholder="Right now it's early morning and I'm…"></textarea></div>
+</div></section>
+
+<style data-tc>
+.snap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.snap textarea{min-height:76px}
+</style>
+<section class="band"><div class="wrap sec">
+  <div><h2>A snapshot of now</h2><p>Small details are the ones you'll forget first. Skip any you like.</p></div>
+  <div class="snap" id="snap"></div>
+</div></section>
+
+<style data-tc>
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.item .conf{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);white-space:nowrap}
+.item .conf input{width:110px;padding:0;accent-color:var(--coral)}
+.item .conf output{width:3.2em;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.x{min-height:44px;width:44px;padding:0;font-size:20px;line-height:1}
+@media(max-width:560px){.item{grid-template-columns:minmax(0,1fr) auto}.item .conf{grid-column:1;}}
+.add{margin-top:12px}
+</style>
+<section class="band" style="background:var(--deep)"><div class="wrap sec">
+  <div><h2>Predictions</h2><p>What will be true when you open this? Say how sure you are. When the capsule opens it will score you.</p></div>
+  <div><div class="list" id="preds"></div><button class="add" id="addPred">Add a prediction</button></div>
+</div></section>
+
+<section class="band"><div class="wrap sec">
+  <div><h2>Goals</h2><p>What do you want to have done, started or stopped by then?</p></div>
+  <div><div class="list" id="goals"></div><button class="add" id="addGoal">Add a goal</button></div>
+</div></section>
+
+<section class="band" style="background:var(--deep)"><div class="wrap sec">
+  <div><h2>Questions for future you</h2><p>Things only the person reading this can answer.</p></div>
+  <div><div class="list" id="qs"></div><button class="add" id="addQ">Add a question</button></div>
+</div></section>
+
+<style data-tc>
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
+.thumbs figure{margin:0;position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#000}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border:0;width:36px;min-height:36px;padding:0}
+.drop{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px dashed var(--line);border-radius:12px;padding:26px;text-align:center;cursor:pointer;color:var(--mute)}
+.drop:hover{border-color:var(--mint);color:var(--ink)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<section class="band"><div class="wrap sec">
+  <div><h2>Photos</h2><p>Up to four. They're shrunk to a sensible size and sealed inside the file.</p></div>
+  <div><label class="drop" for="photo">Choose photos or drop them here<input type="file" id="photo" accept="image/*" multiple></label><div class="thumbs" id="thumbs"></div></div>
+</div></section>
+
+<style data-tc>
+.seal{background:var(--coral);color:#22100b}
+.seal .mute,.seal label{color:#5a2a1f}
+.seal input{background:rgba(255,255,255,.55);border-color:rgba(34,16,11,.2);color:#22100b}
+.seal button.go{background:#22100b;border-color:#22100b;color:var(--paper);font-size:18px;min-height:56px;padding:0 32px}
+.seal .row2{max-width:640px;margin:18px 0}
+#status{margin-top:16px;font-weight:600;min-height:1.5em}
+#status a{color:inherit}
+</style>
+<section class="band seal"><div class="wrap">
+  <h2 id="sealTitle">Seal it</h2>
+  <p class="mute" style="max-width:62ch">You'll get one file, <span id="fnamePreview">time-capsule-opens-….html</span>. Email it to yourself or put it in Google Drive, then open it any time to watch the countdown. The date lock is a promise rather than a vault, since someone who reads code could get in early. Adding a password keeps what's inside private.</p>
+  <div class="row2">
+    <div><label for="pw">Password (optional)</label><input type="password" id="pw" autocomplete="new-password"></div>
+    <div><label for="hint">Password hint</label><input id="hint" placeholder="Visible on the locked file" autocomplete="off"></div>
+  </div>
+  <button class="go" id="sealBtn">Seal capsule</button>
+  <div id="status" role="status"></div>
+</div></section>
+
+<style data-tc>
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.cap{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;background:rgba(255,255,255,.03)}
+.cap .d{font-family:var(--hd);font-size:28px;line-height:1}
+.cap .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.cap .bar i{display:block;height:100%;background:var(--coral)}
+.cap .b{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="band" id="shelf" style="background:var(--deep)"><div class="wrap">
+  <h2>Your capsules</h2>
+  <p class="mute small">Capsules sealed in this browser appear here. The file you saved is the real copy, so keep it.</p>
+  <div class="shelf" id="shelfList"><p class="mute">Nothing sealed yet. Your first capsule will wait here.</p></div>
+</div></section>
+</main>
+
+<!-- ============ SEALED ============ -->
+<main id="sealed" hidden>
+<style data-tc>
+.sealhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;min-height:calc(100vh - 60px)}
+@media(max-width:780px){.sealhero{grid-template-columns:minmax(0,1fr);min-height:0}.sealhero .vault{max-width:360px;margin:0 auto}}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
+.clock div{background:var(--deep);border-radius:12px;padding:14px 8px;text-align:center}
+.clock b{display:block;font-family:var(--hd);font-weight:500;font-size:clamp(26px,4.4vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.clock span{font-size:13px;color:var(--mute)}
+.tease{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tease span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mute)}
+#unlockRow{display:grid;gap:10px;max-width:440px}
+#openMsg{min-height:1.5em;color:var(--coral)}
+</style>
+<section class="band"><div class="wrap sealhero">
+  <div class="vault" id="vaultB" aria-hidden="true"></div>
+  <div>
+    <p class="mute" id="sealedBy">Sealed</p>
+    <h1 id="sealedTitle">This capsule is locked</h1>
+    <div class="clock" id="clock" aria-live="off"><div><b id="cd">0</b><span>days</span></div><div><b id="ch">0</b><span>hours</span></div><div><b id="cm">0</b><span>minutes</span></div><div><b id="cs">0</b><span>seconds</span></div></div>
+    <div class="tease" id="tease"></div>
+    <div id="unlockRow">
+      <div id="pwRow" hidden><label for="pw2">Password</label><input type="password" id="pw2" autocomplete="current-password"><p class="mute small" id="hintOut"></p></div>
+      <button class="go" id="openBtn" disabled>Not yet</button>
+      <div id="openMsg" role="status"></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<!-- ============ OPENED ============ -->
+<main id="opened" hidden>
+<style data-tc>
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.reveal{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.letterOut{white-space:pre-wrap;font:18px/1.8 var(--lt);margin:0}
+.then{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.then div{border-top:2px solid var(--mint);padding-top:10px}
+.then h3{color:var(--mute);font-family:var(--ui);font-weight:600;font-size:14px;margin-bottom:6px}
+.then p{white-space:pre-wrap;margin:0}
+.judge{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.judge .pc{font-size:14px;color:var(--mute)}
+.seg{display:flex;gap:6px}.seg button{padding:0 14px;font-weight:400}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:560px){.judge{grid-template-columns:minmax(0,1fr)}}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:8px 0 20px}
+.score b{font-family:var(--hd);font-size:clamp(40px,7vw,64px);line-height:1;color:var(--coral)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.pgrid img{width:100%;border-radius:8px;display:block}
+.endrow{display:flex;flex-wrap:wrap;gap:12px}
+</style>
+<section class="band"><div class="wrap sec">
+  <div><p class="mute" id="opBy"></p><h1 id="opTitle">You made it</h1></div>
+  <div class="paper reveal"><div class="to" id="opDear">Dear me,</div><p class="letterOut" id="opLetter"></p></div>
+</div></section>
+<section class="band" style="background:var(--deep)" id="opSnapSec"><div class="wrap">
+  <h2>Then, versus now</h2><p class="mute">This is what life looked like when you sealed it.</p>
+  <div class="then" id="opSnap"></div>
+</div></section>
+<section class="band" id="opPredSec"><div class="wrap sec">
+  <div><h2>How did you do?</h2><p class="mute">Mark each prediction. The Brier score measures how well your confidence matched what happened: 0 is perfect and 0.25 is coin-flipping.</p></div>
+  <div><div class="score"><b id="scoreBig">–</b><p id="scoreTxt" class="mute" style="margin:0">Mark your predictions to see your score.</p></div><div id="opPreds"></div></div>
+</div></section>
+<section class="band" style="background:var(--deep)" id="opGoalSec"><div class="wrap sec">
+  <div><h2>Goals</h2></div><div id="opGoals"></div>
+</div></section>
+<section class="band" id="opQSec"><div class="wrap sec">
+  <div><h2>Your past self asks</h2></div><div id="opQs"></div>
+</div></section>
+<section class="band" style="background:var(--deep)" id="opPhotoSec"><div class="wrap"><h2>Photos</h2><div class="pgrid" id="opPhotos"></div></div></section>
+<section class="band seal"><div class="wrap">
+  <h2>What's next</h2>
+  <p class="mute" style="max-width:60ch">Save a copy of everything with your marks, then write the next one.</p>
+  <div class="endrow"><button class="go" id="nextBtn">Write the next capsule</button><button id="mdBtn" style="border-color:#22100b;color:#22100b">Save a readable copy (.md)</button></div>
+  <div id="mdMsg" style="margin-top:12px;font-weight:600"></div>
+</div></section>
+</main>
+
+<script data-tc>
+{
+const SRC = document.documentElement.cloneNode(true);
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get(k, d){try{const v = localStorage.getItem(k); return v ? JSON.parse(v) : d}catch(e){return d}}, set(k, v){try{localStorage.setItem(k, JSON.stringify(v)); return true}catch(e){return false}}};
+
+/* ---------- dates (local) ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => {const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d)};
+const addMonths = (d, n) => {const r = new Date(d.getFullYear(), d.getMonth()+n, d.getDate()); if (r.getDate() !== d.getDate()) r.setDate(0); return r};
+const nice = s => parse(s).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+const daysBetween = (a, b) => Math.round((parse(ymd(b)) - parse(ymd(a))) / 864e5);
+const today = () => new Date();
+const PRESETS = [['In 6 months', 6], ['In 1 year', 12], ['In 2 years', 24], ['In 5 years', 60], ['In 10 years', 120]];
+
+/* ---------- vault drawing ---------- */
+function vault(el, frac, top, big, bottom){
+  const R = 148, C = 2*Math.PI*R;
+  const bolts = Array.from({length:16}, (_, i) => {const a = i/16*2*Math.PI; return `<circle cx="${200+166*Math.cos(a)}" cy="${200+166*Math.sin(a)}" r="5.5" fill="#0a2a2d"/><circle cx="${200+166*Math.cos(a)-1.2}" cy="${200+166*Math.sin(a)-1.2}" r="2.6" fill="#5c8f92"/>`}).join('');
+  const ticks = Array.from({length:60}, (_, i) => {const a = i/60*2*Math.PI, r1 = i%5 ? 122 : 116; return `<line x1="${200+r1*Math.cos(a)}" y1="${200+r1*Math.sin(a)}" x2="${200+128*Math.cos(a)}" y2="${200+128*Math.sin(a)}" stroke="rgba(242,238,230,${i%5?.18:.4})" stroke-width="${i%5?1:2}"/>`}).join('');
+  el.innerHTML = `<svg viewBox="0 0 400 420" role="img">
+  <defs><linearGradient id="rim${el.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7277"/><stop offset="1" stop-color="#082427"/></linearGradient>
+  <radialGradient id="gl${el.id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#14525a"/><stop offset="1" stop-color="#041719"/></radialGradient></defs>
+  <ellipse cx="210" cy="400" rx="150" ry="14" fill="rgba(0,0,0,.35)"/>
+  <circle cx="200" cy="200" r="186" fill="url(#rim${el.id})"/>
+  <path d="M 40 150 A 170 170 0 0 1 150 38" stroke="rgba(255,255,255,.28)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${bolts}
+  <circle cx="200" cy="200" r="${R}" stroke="rgba(242,238,230,.12)" stroke-width="12" fill="none"/>
+  <circle cx="200" cy="200" r="${R}" stroke="#ff6a4d" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 200 200)"/>
+  <circle cx="200" cy="200" r="132" fill="url(#gl${el.id})"/>
+  ${ticks}
+  <text x="200" y="168" text-anchor="middle" fill="#a8c2bf" font-family="Instrument Sans,system-ui" font-size="15">${esc(top)}</text>
+  <text x="200" y="232" text-anchor="middle" fill="#f2eee6" font-family="Unbounded,system-ui" font-weight="700" font-size="${String(big).length > 4 ? 46 : 62}">${esc(big)}</text>
+  <text x="200" y="262" text-anchor="middle" fill="#a8c2bf" font-family="Instrument Sans,system-ui" font-size="15">${esc(bottom)}</text>
+  </svg>`;
+}
+
+/* ---------- crypto ---------- */
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = buf => {const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i+32768)); return btoa(s)};
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hasCrypto = !!(window.crypto && crypto.subtle);
+async function keyFor(pw, salt){
+  const base = await crypto.subtle.importKey('raw', te.encode(pw || 'time-capsule/v1/no-password'), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:200000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function lock(text, pw){
+  if (!hasCrypto) return {alg:'none', ct: b64(te.encode(text))};
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await keyFor(pw, salt), te.encode(text));
+  return {alg:'aes-gcm', salt: b64(salt), iv: b64(iv), ct: b64(ct)};
+}
+async function unlock(cap, pw){
+  if (cap.alg === 'none') return td.decode(unb64(cap.ct));
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv: unb64(cap.iv)}, await keyFor(pw, unb64(cap.salt)), unb64(cap.ct));
+  return td.decode(pt);
+}
+
+/* ---------- saving files ---------- */
+let DL = null;
+try { window.claude?.use?.('downloads')?.then(d => DL = d, () => {}); } catch(e) {}
+async function saveFile(filename, data, type){
+  if (DL) {
+    try { await DL.save({filename, data}); return 'saved'; }
+    catch(e) { if (e?.code === 'declined') return 'declined'; if (e?.code === 'rate_limited') return 'busy'; }
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([data], {type}));
+    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000); return 'saved';
+  } catch(e) { return 'failed'; }
+}
+function buildFile(cap){
+  const doc = SRC.cloneNode(true);
+  doc.removeAttribute('data-theme');
+  doc.querySelectorAll('script:not([data-tc]),link:not([data-tc]),style:not([data-tc]),iframe,#capsule').forEach(n => n.remove());
+  const t = doc.querySelector('title'); if (t) t.textContent = `Time capsule, opens ${nice(cap.openAt)}`;
+  const s = document.createElement('script'); s.type = 'application/json'; s.id = 'capsule'; s.setAttribute('data-tc', '');
+  s.textContent = JSON.stringify(cap).replace(/</g, '\\u003c');
+  doc.querySelector('head').append(s);
+  return '<!DOCTYPE html>\n' + doc.outerHTML;
+}
+
+/* ---------- compose state ---------- */
+const SNAP = [['place','Where you live and what your room looks like'],['days','What fills most of your days'],['worry',"What you're worried about"],['excited',"What you're looking forward to"],['song','The song on repeat'],['people','The people you spend the most time with'],['prices','What ordinary things cost: chai, petrol, your phone plan'],['learned','The biggest thing you learned this year']];
+const blank = () => ({name:'', openAt: ymd(addMonths(today(), 12)), letter:'', snap:{}, preds:[{t:'', c:70}], goals:[''], qs:[''], photos:[]});
+let S = blank();
+
+const persist = () => { const {photos, ...rest} = S; LS.set('tc-draft', rest); };
+window.claude?.hot?.snapshot?.(() => { const {photos, ...rest} = S; return {S: rest}; });
+
+function drawCompose(){
+  const d = daysBetween(today(), parse(S.openAt));
+  vault($('vaultA'), 0.02, `Opens ${nice(S.openAt)}`, d, d === 1 ? 'day of waiting' : 'days of waiting');
+  const yrs = d / 365.25;
+  $('heroTitle').textContent = `Write to the person you'll be ${d < 60 ? 'in ' + d + ' days' : yrs < .95 ? 'in ' + Math.round(d/30.4) + ' months' : Math.abs(yrs - Math.round(yrs)) < .05 ?(Math.round(yrs) === 1 ? 'in a year' : 'in ' + Math.round(yrs) + ' years') : 'on ' + nice(S.openAt)}`;
+  $('fnamePreview').textContent = `time-capsule-opens-${S.openAt}.html`;
+  $('dearLine').textContent = `Dear ${S.name ? S.name.trim().split(/\s+/)[0] : 'me'}, on ${nice(S.openAt)},`;
+  $('presets').innerHTML = PRESETS.map(([l, m]) => `<button data-m="${m}" aria-pressed="${ymd(addMonths(today(), m)) === S.openAt}">${l}</button>`).join('');
+}
+function drawLists(){
+  $('preds').innerHTML = S.preds.map((p, i) => `<div class="item"><input data-k="preds" data-i="${i}" value="${esc(p.t)}" placeholder="${['I will have switched jobs','I\'ll be living in a different city','I\'ll have read 20 books'][i % 3]}" aria-label="Prediction ${i+1}"><span class="conf"><input type="range" min="50" max="99" step="1" data-c="${i}" value="${p.c}" aria-label="Confidence for prediction ${i+1}"><output>${p.c}%</output></span><button class="x" data-del="preds" data-i="${i}" aria-label="Remove">×</button></div>`).join('');
+  $('goals').innerHTML = S.goals.map((g, i) => `<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><input data-k="goals" data-i="${i}" value="${esc(g)}" placeholder="${['Run a 10K','Save three months of expenses','Learn to cook five dishes properly'][i % 3]}" aria-label="Goal ${i+1}"><button class="x" data-del="goals" data-i="${i}" aria-label="Remove">×</button></div>`).join('');
+  $('qs').innerHTML = S.qs.map((q, i) => `<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><input data-k="qs" data-i="${i}" value="${esc(q)}" placeholder="${['Are you still friends with…?','Did you ever start that project?','What do you wish you\'d done differently?'][i % 3]}" aria-label="Question ${i+1}"><button class="x" data-del="qs" data-i="${i}" aria-label="Remove">×</button></div>`).join('');
+}
+function drawPhotos(){
+  $('thumbs').innerHTML = S.photos.map((p, i) => `<figure><img src="${p}" alt="Photo ${i+1}"><button data-delp="${i}" aria-label="Remove photo">×</button></figure>`).join('');
+}
+function fillCompose(){
+  $('name').value = S.name; $('openAt').value = S.openAt; $('letter').value = S.letter;
+  $('snap').innerHTML = SNAP.map(([k, l]) => `<div><label for="snap-${k}">${l}</label><textarea id="snap-${k}" data-snap="${k}">${esc(S.snap[k] || '')}</textarea></div>`).join('');
+  $('openAt').min = ymd(new Date(today().getFullYear(), today().getMonth(), today().getDate()+1));
+  drawCompose(); drawLists(); drawPhotos(); drawShelf();
+}
+
+/* compose events */
+$('compose').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'name') { S.name = t.value; drawCompose(); }
+  else if (t.id === 'letter') S.letter = t.value;
+  else if (t.id === 'openAt') { if (t.value && t.value > ymd(today())) { S.openAt = t.value; drawCompose(); } }
+  else if (t.dataset.snap) S.snap[t.dataset.snap] = t.value;
+  else if (t.dataset.c !== undefined) { S.preds[+t.dataset.c].c = +t.value; t.nextElementSibling.textContent = t.value + '%'; }
+  else if (t.dataset.k === 'preds') S.preds[+t.dataset.i].t = t.value;
+  else if (t.dataset.k) S[t.dataset.k][+t.dataset.i] = t.value;
+  persist();
+});
+$('compose').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.m) { S.openAt = ymd(addMonths(today(), +b.dataset.m)); $('openAt').value = S.openAt; drawCompose(); persist(); }
+  else if (b.dataset.del) { const k = b.dataset.del; S[k].splice(+b.dataset.i, 1); if (!S[k].length) S[k].push(k === 'preds' ? {t:'', c:70} : ''); drawLists(); persist(); }
+  else if (b.dataset.delp) { S.photos.splice(+b.dataset.delp, 1); drawPhotos(); }
+  else if (b.dataset.dl) redownload(+b.dataset.dl);
+  else if (b.dataset.op) { CAP = LS.get('tc-shelf', [])[+b.dataset.op]; showSealed(); }
+});
+const addRow = (k, v) => { S[k].push(v); drawLists(); const ins = $(k).querySelectorAll('input[data-k]'); ins[ins.length-1].focus(); persist(); };
+$('addPred').onclick = () => addRow('preds', {t:'', c:70});
+$('addGoal').onclick = () => addRow('goals', '');
+$('addQ').onclick = () => addRow('qs', '');
+
+/* photos */
+function shrink(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const m = 1200, s = Math.min(1, m / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+async function addFiles(files){
+  for (const f of [...files].filter(f => f.type.startsWith('image/'))) { if (S.photos.length >= 4) break; try { S.photos.push(await shrink(f)); } catch(e) {} }
+  drawPhotos();
+}
+$('photo').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const drop = document.querySelector('.drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); });
+drop.addEventListener('drop', e => { e.preventDefault(); addFiles(e.dataTransfer.files); });
+
+/* seal */
+$('sealBtn').addEventListener('click', async () => {
+  const st = $('status');
+  const clean = {name: S.name.trim(), openAt: S.openAt, letter: S.letter, snap: Object.fromEntries(Object.entries(S.snap).filter(([, v]) => v.trim())), preds: S.preds.filter(p => p.t.trim()), goals: S.goals.filter(g => g.trim()), qs: S.qs.filter(q => q.trim()), photos: S.photos};
+  if (!clean.letter.trim() && !clean.preds.length && !clean.goals.length) { st.textContent = 'Write at least a few lines, a prediction or a goal first.'; $('letter').focus(); return; }
+  if (!(S.openAt > ymd(today()))) { st.textContent = 'Pick an opening date in the future.'; return; }
+  $('sealBtn').disabled = true; st.textContent = 'Sealing…';
+  try {
+    const pw = $('pw').value;
+    const locked = await lock(JSON.stringify(clean), pw);
+    const cap = {v:1, name: clean.name, sealedAt: ymd(today()), sealedTs: Date.now(), openAt: clean.openAt, pw: !!pw, hint: $('hint').value.trim(), counts: {letter: clean.letter.trim() ? 1 : 0, preds: clean.preds.length, goals: clean.goals.length, qs: clean.qs.length, photos: clean.photos.length}, ...locked};
+    const fname = `time-capsule-opens-${cap.openAt}.html`;
+    const r = await saveFile(fname, buildFile(cap), 'text/html');
+    const shelf = LS.get('tc-shelf', []); shelf.unshift(cap);
+    if (!LS.set('tc-shelf', shelf)) { const {ct, ...meta} = cap; shelf[0] = {...meta, ct: null}; LS.set('tc-shelf', shelf); }
+    if (r === 'saved') {
+      st.textContent = `Sealed. ${fname} is saved. Send it to yourself or put it in your cloud storage so it survives a lost laptop.`;
+      S = blank(); try { localStorage.removeItem('tc-draft'); } catch(e) {}
+      $('pw').value = ''; $('hint').value = ''; fillCompose();
+    } else {
+      st.textContent = r === 'declined' ? 'Sealed, but the file was not saved. Use "Save file again" under Your capsules.' : 'Sealed, but this view could not save the file. Try "Save file again" under Your capsules.';
+      drawShelf();
+    }
+  } catch(e) { st.textContent = 'Something went wrong while sealing. Your draft is still here.'; }
+  $('sealBtn').disabled = false;
+});
+
+/* shelf */
+function drawShelf(){
+  const shelf = LS.get('tc-shelf', []);
+  if (!shelf.length) return;
+  const now = today();
+  $('shelfList').innerHTML = shelf.map((c, i) => {
+    const total = Math.max(1, daysBetween(new Date(c.sealedTs), parse(c.openAt))), left = Math.max(0, daysBetween(now, parse(c.openAt)));
+    const ready = left === 0;
+    return `<div class="cap"><span class="mute small">Sealed ${esc(nice(c.sealedAt))}${c.name ? ' by ' + esc(c.name) : ''}</span>
+    <div class="d">${ready ? 'Ready' : left + ' days'}</div><span class="small">Opens ${esc(nice(c.openAt))}</span>
+    <div class="bar"><i style="width:${Math.min(100, (1 - left/total)*100).toFixed(1)}%"></i></div>
+    <div class="b">${c.ct ? `<button data-dl="${i}">Save file again</button>` : ''}${c.ct ? `<button data-op="${i}">${ready ? 'Open' : 'View vault'}</button>` : ''}</div></div>`;
+  }).join('');
+}
+async function redownload(i){
+  const c = LS.get('tc-shelf', [])[i]; if (!c?.ct) return;
+  const r = await saveFile(`time-capsule-opens-${c.openAt}.html`, buildFile(c), 'text/html');
+  $('status').textContent = r === 'saved' ? 'File saved again.' : 'The file was not saved.';
+}
+
+/* ---------- sealed view ---------- */
+let CAP = null, timer = 0;
+function show(id){ for (const v of ['compose','sealed','opened']) $(v).hidden = v !== id; $('shelfLink').hidden = id !== 'compose'; scrollTo(0, 0); }
+function showSealed(){
+  show('sealed');
+  const c = CAP, n = c.counts || {};
+  $('sealedBy').textContent = `Sealed ${nice(c.sealedAt)}${c.name ? ' by ' + c.name : ''}`;
+  $('tease').innerHTML = [[n.letter, 'a letter', 'a letter'], [n.preds, 'prediction', 'predictions'], [n.goals, 'goal', 'goals'], [n.qs, 'question', 'questions'], [n.photos, 'photo', 'photos']]
+    .filter(([k]) => k).map(([k, one, many]) => `<span>${one === 'a letter' ? 'A letter' : k + ' ' + (k === 1 ? one : many)}</span>`).join('');
+  $('pwRow').hidden = !c.pw; $('hintOut').textContent = c.hint ? 'Hint: ' + c.hint : '';
+  clearInterval(timer); tick(); timer = setInterval(tick, 1000);
+}
+function tick(){
+  const c = CAP, now = Date.now(), open = parse(c.openAt).getTime();
+  const left = Math.max(0, open - now), frac = Math.min(1, Math.max(.002, (now - c.sealedTs) / Math.max(1, open - c.sealedTs)));
+  const d = Math.floor(left/864e5), h = Math.floor(left/36e5) % 24, m = Math.floor(left/6e4) % 60, s = Math.floor(left/1e3) % 60;
+  $('cd').textContent = d; $('ch').textContent = pad(h); $('cm').textContent = pad(m); $('cs').textContent = pad(s);
+  const ready = left === 0;
+  if (!tick.last || tick.last !== d + '' + ready) {
+    vault($('vaultB'), ready ? 1 : frac, ready ? 'It is time' : `Opens ${nice(c.openAt)}`, ready ? 'Open' : Math.round(frac*100) + '%', ready ? 'the wait is over' : 'of the wait done');
+    tick.last = d + '' + ready;
+  }
+  $('sealedTitle').textContent = ready ? 'Your capsule is ready to open' : 'This capsule is locked';
+  $('openBtn').disabled = !ready; $('openBtn').textContent = ready ? 'Open the capsule' : `Locked until ${nice(c.openAt)}`;
+  $('clock').hidden = ready;
+}
+$('openBtn').addEventListener('click', async () => {
+  if (Date.now() < parse(CAP.openAt).getTime()) return;
+  $('openMsg').textContent = 'Opening…';
+  try { const P = JSON.parse(await unlock(CAP, $('pw2').value)); $('openMsg').textContent = ''; clearInterval(timer); showOpened(P); }
+  catch(e) { $('openMsg').textContent = CAP.pw ? "That password didn't work. Try again." : "This capsule couldn't be opened."; }
+});
+$('pw2').addEventListener('keydown', e => { if (e.key === 'Enter') $('openBtn').click(); });
+
+/* ---------- opened view ---------- */
+let P = null, marks = {p:{}, g:{}};
+function showOpened(payload){
+  P = payload; marks = {p:{}, g:{}}; show('opened');
+  const ago = daysBetween(new Date(CAP.sealedTs), today());
+  $('opBy').textContent = `Written ${nice(CAP.sealedAt)}${P.name ? ' by ' + P.name : ''}, ${ago} days ago`;
+  $('opTitle').textContent = P.name ? `Hello again, ${P.name.split(/\s+/)[0]}` : 'Hello again';
+  $('opDear').textContent = `Dear ${P.name ? P.name.split(/\s+/)[0] : 'me'}, on ${nice(P.openAt)},`;
+  $('opLetter').textContent = P.letter || '(No letter, just the lists below.)';
+  const snaps = SNAP.filter(([k]) => P.snap?.[k]);
+  $('opSnapSec').hidden = !snaps.length;
+  $('opSnap').innerHTML = snaps.map(([k, l]) => `<div><h3>${esc(l)}</h3><p>${esc(P.snap[k])}</p></div>`).join('');
+  $('opPredSec').hidden = !P.preds.length; $('opGoalSec').hidden = !P.goals.length; $('opQSec').hidden = !P.qs.length; $('opPhotoSec').hidden = !P.photos.length;
+  drawJudge();
+  $('opQs').innerHTML = P.qs.map(q => `<p style="font:18px/1.6 var(--lt);border-bottom:1px solid var(--line);padding-bottom:12px">${esc(q)}</p>`).join('');
+  $('opPhotos').innerHTML = P.photos.map((p, i) => /^data:image\/(jpeg|png|webp);base64,/.test(p) ? `<img src="${p}" alt="Photo ${i+1} from the capsule">` : '').join('');
+}
+const seg = (kind, i, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button data-j="${kind}" data-i="${i}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
+function drawJudge(){
+  $('opPreds').innerHTML = P.preds.map((p, i) => `<div class="judge"><div>${esc(p.t)}<div class="pc">You were ${p.c}% sure</div></div>${seg('p', i, [['y','Happened'],['n',"Didn't"]], marks.p[i])}</div>`).join('');
+  $('opGoals').innerHTML = P.goals.map((g, i) => `<div class="judge"><div>${esc(g)}</div>${seg('g', i, [['y','Done'],['h','Partly'],['n','Not yet']], marks.g[i])}</div>`).join('');
+  const done = Object.entries(marks.p);
+  if (done.length) {
+    const hit = done.filter(([, v]) => v === 'y').length;
+    const brier = done.reduce((s, [i, v]) => s + (P.preds[i].c/100 - (v === 'y' ? 1 : 0))**2, 0) / done.length;
+    $('scoreBig').textContent = brier.toFixed(2);
+    $('scoreTxt').textContent = `${hit} of ${done.length} came true. ${brier < .1 ? 'Excellent: you know yourself well.' : brier < .2 ? 'Solid, better than most forecasters.' : brier <= .25 ? 'About as good as a coin flip.' : 'Worse than a coin flip. Life surprised you.'}`;
+  }
+}
+$('opened').addEventListener('click', e => { const b = e.target.closest('button[data-j]'); if (!b) return; marks[b.dataset.j][b.dataset.i] = b.dataset.v; drawJudge(); });
+$('nextBtn').addEventListener('click', () => { S = blank(); S.name = P?.name || ''; if (P?.qs?.length) S.letter = 'You asked me:\n' + P.qs.map(q => '– ' + q).join('\n') + '\n\nHere are my answers…\n\n'; show('compose'); fillCompose(); });
+$('mdBtn').addEventListener('click', async () => {
+  const L = {y:'✓', n:'✗', h:'~'};
+  const md = [`# Time capsule, sealed ${nice(CAP.sealedAt)}, opened ${nice(ymd(today()))}`, '', P.letter || '', '',
+    ...(Object.keys(P.snap || {}).length ? ['## Snapshot', ...SNAP.filter(([k]) => P.snap[k]).map(([k, l]) => `**${l}:** ${P.snap[k]}`), ''] : []),
+    ...(P.preds.length ? ['## Predictions', ...P.preds.map((p, i) => `- ${L[marks.p[i]] || '?'} ${p.t} (${p.c}% sure)`), ''] : []),
+    ...(P.goals.length ? ['## Goals', ...P.goals.map((g, i) => `- ${L[marks.g[i]] || '?'} ${g}`), ''] : []),
+    ...(P.qs.length ? ['## Questions', ...P.qs.map(q => `- ${q}`)] : [])].join('\n');
+  const r = await saveFile(`time-capsule-${CAP.sealedAt}-opened.md`, md, 'text/markdown');
+  $('mdMsg').textContent = r === 'saved' ? 'Saved.' : 'Not saved.';
+});
+
+/* ---------- boot ---------- */
+function start(d){
+  const capEl = $('capsule');
+  if (capEl) { try { CAP = JSON.parse(capEl.textContent); showSealed(); } catch(e) {} }
+  const saved = d?.S || LS.get('tc-draft', null);
+  if (saved) { S = {...blank(), ...saved, photos: []}; if (!(S.openAt > ymd(today()))) S.openAt = blank().openAt; }
+  fillCompose();
+  if (location.hash === '#shelf') $('shelf').scrollIntoView();
+}
+const h = window.claude?.hot;
+h?.ready ? h.ready(start) : start(h?.data ?? {});
+}
+</script>
+</body>
+</html>

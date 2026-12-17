@@ -237,7 +237,7 @@ return {rev, sd, cd, sunLon, moonLon, planetLon, sunEq, ayanamsa, jdOf, msOf, su
 })();
 /* Panchangam engine. Depends on astro.js (sunLon, moonLon, ayanamsa, jdOf, sunEvent, rev). */
 const P = (() => {
-  const A = (typeof module !== 'undefined') ? require('./astro.js') : window.ASTRO;
+  const A = (typeof module !== 'undefined') ? require('../astro/astro.js') : window.ASTRO;
   const {rev, jdOf} = A;
   const HOUR = 36e5, DAY = 864e5;
 
