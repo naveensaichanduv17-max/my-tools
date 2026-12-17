@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Life in Weeks"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e6e5e0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life in weeks</title>
+<meta name="claude:search" content="A printable life-in-weeks poster: every week of a lifetime drawn as a dot, ninety rows of fifty-two, with lived weeks filled in and milestones marked in blue with labels. Enter a birth date and moments, then download the poster as SVG or PNG to print. Also called a memento mori calendar, your life in weeks, or a life calendar.">
+<link data-x rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e5e0,#161615);--ink:light-dark(#121212,#eceae6);--mute:light-dark(#5b5b57,#a4a39d);--panel:light-dark(#ffffff,#22221f);--line:light-dark(#cfcec8,#3a3a36);--acc:light-dark(#1f3fff,#7d90ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,'Helvetica Neue',Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.05;margin:0 0 .35em}h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(22px,2.6vw,28px)}
+p{margin:0 0 1em}.mute{color:var(--mute)}.small{font-size:14px}
+input,select{font:16px Archivo,'Helvetica Neue',Arial,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:5px}
+button{font:600 16px Archivo,'Helvetica Neue',Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;gap:14px}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ms{display:grid;gap:8px}
+.m{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 44px;gap:6px}
+.m button{padding:0;font-size:20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+#sampleNote{background:var(--panel);border-left:3px solid var(--acc);padding:10px 12px;border-radius:4px;font-size:14px}
+#sampleNote button{min-height:36px;margin-top:6px;font-size:14px}
+.poster{background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.04),0 30px 60px -28px rgba(0,0,0,.45);line-height:0}
+.poster svg{width:100%;height:auto;display:block}
+#msg{min-height:1.4em;font-size:14px;color:var(--acc);font-weight:600}
+</style>
+<section class="band"><div class="wrap top">
+  <div class="ctl" id="ctl">
+    <div><h1>Your life in weeks</h1><p class="mute">Each dot is one week. Each row is one year of your life. The filled dots are behind you, and the rest are still yours to spend.</p></div>
+    <div id="sampleNote">This is an example life. Enter your own birth date and moments to make it yours.<br><button id="clearSample">Clear the example moments</button></div>
+    <div><label for="name">Name on the poster</label><input id="name" autocomplete="off" placeholder="Optional"></div>
+    <div class="r2">
+      <div><label for="birth">Birth date</label><input type="date" id="birth"></div>
+      <div><label for="span">Rows (years)</label><select id="span"><option>80</option><option selected>90</option><option>100</option></select></div>
+    </div>
+    <div>
+      <label>Big moments, past or dreamed</label>
+      <div class="ms" id="ms"></div>
+      <button id="addM" style="margin-top:8px">Add a moment</button>
+    </div>
+    <div class="btns"><button class="go" id="png">Download PNG to print</button><button id="svgB">Download SVG</button><button id="printB" hidden>Print</button></div>
+    <div id="msg" role="status"></div>
+    <p class="mute small">The PNG is about 3500 pixels wide, sharp enough for A3. The SVG stays crisp at any size, so use it for a print shop. Moments after today show as hollow blue rings, as goals still ahead.</p>
+  </div>
+  <div class="poster" id="poster" aria-label="Life in weeks poster"></div>
+</div></section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{border-top:3px solid var(--ink);padding-top:10px}
+.stats b{display:block;font-size:clamp(30px,4.5vw,48px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.stats div:first-child b{color:var(--acc)}
+.stats span{font-size:14px;color:var(--mute)}
+.bar{height:14px;background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:26px 0 8px}.bar i{display:block;height:100%;background:var(--ink)}
+</style>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2 id="statTitle">So far</h2>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <p class="mute small" id="barTxt"></p>
+</div></section>
+
+<style>
+@media print{@page{size:A3 portrait;margin:0}body{background:#fff}body>section:not(:first-of-type),.ctl{display:none!important}.band{padding:0}.top{display:block}.poster{box-shadow:none}}
+</style>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmt = s => parse(s).toLocaleDateString('en-GB', {month:'short', year:'numeric'});
+const N = n => n.toLocaleString('en-IN');
+const DAY = 864e5;
+const SAMPLE = {name:'', birth:'2000-06-15', span:90, sample:true, ms:[
+  {d:'2005-06-10', l:'First day of school'}, {d:'2016-05-20', l:'Finished 10th'}, {d:'2018-07-01', l:'Started college'},
+  {d:'2021-03-14', l:'First solo trip'}, {d:'2022-08-01', l:'First job'}, {d:'2025-11-02', l:'Moved to a new city'},
+  {d:'2030-01-01', l:'Start my own company'}, {d:'2045-06-15', l:'Walk the Camino'}]};
+let S;
+const load = () => { try { return JSON.parse(localStorage.getItem('liw')); } catch(e) { return null; } };
+const save = () => { try { localStorage.setItem('liw', JSON.stringify(S)); } catch(e) {} };
+window.claude?.hot?.snapshot?.(() => S);
+
+/* week cell for a date: row = age in years, col = weeks since that birthday */
+function cell(date){
+  const b = parse(S.birth);
+  let age = date.getFullYear() - b.getFullYear();
+  let bd = new Date(b.getFullYear() + age, b.getMonth(), b.getDate());
+  if (bd > date) { age--; bd = new Date(b.getFullYear() + age, b.getMonth(), b.getDate()); }
+  return {r: age, c: Math.min(51, Math.floor((date - bd) / (7*DAY)))};
+}
+
+const ACC = '#1f3fff', INK = '#141414';
+function posterSVG(){
+  const W = 1000, H = 1414, gx = 66, top = 196, span = +S.span;
+  const cs = Math.min(12, (H - top - 92) / (span + Math.floor((span-1)/10)*0.55));
+  const rowY = r => top + r*cs + Math.floor(r/10)*cs*0.55;
+  const today = new Date(), now = cell(today);
+  const rad = cs*0.37;
+  let dots = '';
+  for (let r = 0; r < span; r++) for (let c = 0; c < 52; c++) {
+    const x = (gx + c*cs + cs/2).toFixed(1), y = (rowY(r) + cs/2).toFixed(1);
+    const lived = r < now.r || (r === now.r && c < now.c);
+    dots += lived ? `<circle cx="${x}" cy="${y}" r="${rad.toFixed(2)}" fill="${INK}"/>` : `<circle cx="${x}" cy="${y}" r="${(rad-0.45).toFixed(2)}" fill="none" stroke="${INK}" stroke-opacity=".38" stroke-width=".9"/>`;
+  }
+  const yrs = Array.from({length: Math.ceil(span/5)}, (_, i) => i*5).map(r => `<text x="${gx-12}" y="${(rowY(r)+cs*0.78).toFixed(1)}" text-anchor="end" font-size="11" fill="#6b6b66">${r}</text>`).join('');
+  const wks = [1,10,20,30,40,52].map(w => `<text x="${(gx+(w-1)*cs+cs/2).toFixed(1)}" y="${top-12}" text-anchor="middle" font-size="11" fill="#6b6b66">${w}</text>`).join('');
+  const gridR = gx + 52*cs;
+  /* milestones */
+  const items = S.ms.filter(m => m.d && m.l && m.d >= S.birth).map(m => ({...m, ...cell(parse(m.d)), fut: parse(m.d) > today})).filter(m => m.r < span);
+  items.push({d: ymd(today), l: 'You are here', r: now.r, c: now.c, here: true});
+  items.sort((a, b) => a.r - b.r || a.c - b.c);
+  const gap = 17, lx = gridR + 34;
+  let last = -1e9; for (const m of items) { m.ty = Math.max(rowY(m.r) + cs/2, last + gap); last = m.ty; }
+  const over = last - (H - 80); if (over > 0) { let floor = H - 80; for (let i = items.length - 1; i >= 0; i--) { items[i].ty = Math.min(items[i].ty, floor); floor = items[i].ty - gap; } }
+  const marks = items.map(m => {
+    const x = gx + m.c*cs + cs/2, y = rowY(m.r) + cs/2;
+    const dot = m.here ? `<circle cx="${x}" cy="${y}" r="${rad+3.2}" fill="none" stroke="${ACC}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${rad}" fill="${ACC}"/>`
+      : m.fut ? `<circle cx="${x}" cy="${y}" r="${rad+.6}" fill="#fff" stroke="${ACC}" stroke-width="1.8"/>` : `<circle cx="${x}" cy="${y}" r="${rad+.6}" fill="${ACC}"/>`;
+    const t = m.l.length > 30 ? m.l.slice(0, 29) + '…' : m.l;
+    return `${dot}<path d="M${gridR+5} ${y.toFixed(1)} L${gridR+16} ${y.toFixed(1)} L${lx-6} ${m.ty.toFixed(1)}" fill="none" stroke="${ACC}" stroke-opacity=".55" stroke-width="1"/>
+    <text x="${lx}" y="${(m.ty+4).toFixed(1)}" font-size="12.5" fill="${m.here ? ACC : INK}" font-weight="${m.here ? 800 : 600}">${esc(t)} <tspan font-weight="400" fill="#6b6b66">${m.here ? '' : esc(m.d.slice(0, 4))}</tspan></text>`;
+  }).join('');
+  const total = span*52, livedN = Math.min(total, now.r*52 + now.c);
+  const who = S.name.trim() ? `${S.name.trim()}${/s$/i.test(S.name.trim()) ? "'" : "'s"} life in weeks` : 'A life in weeks';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Archivo, Helvetica Neue, Arial, sans-serif">
+  <rect width="${W}" height="${H}" fill="#fff"/>
+  <text x="${gx}" y="96" font-size="50" font-weight="800" fill="${INK}" letter-spacing="-1">${esc(who)}</text>
+  <text x="${gx}" y="132" font-size="16" fill="#555">Born ${esc(parse(S.birth).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}))}. Each dot is one week, and each row is one year.</text>
+  <text x="${gx}" y="${top-30}" font-size="11" fill="#6b6b66">Week of the year →</text>
+  <text x="${gx-12}" y="${top-12}" text-anchor="end" font-size="11" fill="#6b6b66">Age</text>
+  ${wks}${yrs}${dots}${marks}
+  <text x="${gx}" y="${H-40}" font-size="13" fill="#555">Filled dots are weeks lived. Blue rings are moments still ahead.</text>
+  <text x="${W-40}" y="${H-40}" text-anchor="end" font-size="13" fill="${INK}" font-weight="600">Week ${N(livedN+1)} of ${N(total)}</text>
+  </svg>`;
+}
+
+function stats(){
+  const today = new Date(), b = parse(S.birth), now = cell(today);
+  const days = Math.floor((parse(ymd(today)) - b) / DAY), total = S.span*52, lived = Math.min(total, now.r*52 + now.c);
+  const monsoons = now.r + (today >= new Date(today.getFullYear(), 6, 1) && new Date(b.getFullYear(), 6, 1) >= b ? 1 : 0);
+  const list = [[N(lived), 'weeks lived'], [N(Math.max(0, total - lived)), `weeks left before ${S.span}`], [N(days), 'days lived'], [N(Math.floor(days/29.53)), 'full moons, about']];
+  $('stats').innerHTML = list.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const pc = Math.min(100, lived/total*100);
+  $('barFill').style.width = pc.toFixed(1) + '%';
+  $('barTxt').textContent = `${pc.toFixed(1)}% of a ${S.span}-year life. A summer is about 13 weeks, so if you live to ${S.span} you have roughly ${N(Math.max(0, S.span - now.r - 1))} summers left. That's worth spending well.`;
+  $('statTitle').textContent = S.name.trim() ? `${S.name.trim().split(/\s+/)[0]}, so far` : 'So far';
+}
+
+function drawMs(){
+  $('ms').innerHTML = S.ms.map((m, i) => `<div class="m"><input type="date" data-i="${i}" data-f="d" value="${esc(m.d)}" aria-label="Date of moment ${i+1}"><input data-i="${i}" data-f="l" value="${esc(m.l)}" placeholder="What happened" aria-label="Moment ${i+1}"><button data-del="${i}" aria-label="Remove moment">×</button></div>`).join('');
+}
+function draw(){ $('poster').innerHTML = posterSVG(); stats(); $('sampleNote').hidden = !S.sample; save(); }
+function fill(){ $('name').value = S.name; $('birth').value = S.birth; $('span').value = S.span; $('birth').max = ymd(new Date()); drawMs(); draw(); }
+
+$('ctl').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'name') S.name = t.value;
+  else if (t.id === 'birth') { if (!t.value || t.value > ymd(new Date())) return; S.birth = t.value; }
+  else if (t.id === 'span') S.span = +t.value;
+  else if (t.dataset.f) S.ms[+t.dataset.i][t.dataset.f] = t.value;
+  draw();
+});
+$('ctl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.del) { S.ms.splice(+b.dataset.del, 1); drawMs(); draw(); }
+});
+$('addM').onclick = () => { S.ms.push({d:'', l:''}); drawMs(); $('ms').lastElementChild.querySelector('input').focus(); };
+$('clearSample').onclick = () => { S.ms = []; S.sample = false; drawMs(); draw(); };
+
+/* downloads */
+let DL = null;
+try { window.claude?.use?.('downloads')?.then(d => DL = d, () => {}); } catch(e) {}
+async function saveFile(filename, data, type){
+  if (DL) { try { await DL.save({filename, data}); return 'Saved.'; } catch(e) { return e?.code === 'declined' ? 'Not saved.' : 'Saving isn’t available here.'; } }
+  try { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type})); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return 'Saved.'; }
+  catch(e) { return 'Saving isn’t available here.'; }
+}
+const fname = ext => `life-in-weeks${S.name.trim() ? '-' + S.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') : ''}.${ext}`;
+$('svgB').onclick = async () => { $('msg').textContent = await saveFile(fname('svg'), posterSVG(), 'image/svg+xml'); };
+$('png').onclick = () => {
+  $('msg').textContent = 'Drawing…';
+  const img = new Image(), u = URL.createObjectURL(new Blob([posterSVG()], {type:'image/svg+xml'}));
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = 3508; c.height = Math.round(3508*1.414);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    c.toBlob(async b => { $('msg').textContent = b ? await saveFile(fname('png'), b, 'image/png') : 'Could not draw the image.'; }, 'image/png');
+  };
+  img.onerror = () => { $('msg').textContent = 'Could not draw the image.'; };
+  img.src = u;
+};
+if (window.top === window) { $('printB').hidden = false; $('printB').onclick = () => window.print(); }
+
+function start(d){
+  S = (d && d.birth) ? d : load() || JSON.parse(JSON.stringify(SAMPLE));
+  fill();
+}
+const h = window.claude?.hot;
+h?.ready ? h.ready(start) : start(h?.data ?? null);
+}
+</script>
+</body>
+</html>
